@@ -34,6 +34,8 @@ migrate_working_dir/
 .pub-cache/
 .pub/
 /build/
+pubspec_overrides.yaml
+coverage/
 
 # Web related
 /web/firebase-messaging-sw.js
@@ -50,8 +52,9 @@ app.*.map.json
 /android/app/release
 .cxx
 
-# ios
+# CocoaPods
 ios/Podfile.lock
+macos/Podfile.lock
 
 
 # 

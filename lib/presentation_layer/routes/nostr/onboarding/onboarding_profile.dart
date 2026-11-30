@@ -6,6 +6,7 @@ import 'package:camelus/presentation_layer/components/edit_profile.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../domain_layer/entities/mem_file.dart';
 import '../../../../domain_layer/entities/onboarding_user_info.dart';
@@ -17,11 +18,13 @@ import '../../../components/responsive_center.dart';
 class OnboardingProfile extends ConsumerStatefulWidget {
   final OnboardingUserInfo signUpInfo;
   final Function profileCallback;
+  final Function? onPressedBack;
 
   const OnboardingProfile({
     super.key,
     required this.signUpInfo,
     required this.profileCallback,
+    this.onPressedBack,
   });
 
   @override
@@ -130,39 +133,57 @@ class _OnboardingProfileState extends ConsumerState<OnboardingProfile> {
               SingleChildScrollView(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 80),
-                  child: EditProfile(
-                    initialName: widget.signUpInfo.name ?? '',
-                    onNameChanged: (value) {
-                      widget.signUpInfo.name = value;
-                    },
-                    initialPicture: widget.signUpInfo.picture?.bytes,
-                    pictureCallback: () => _onClickPicture(),
-                    initialBanner: widget.signUpInfo.banner?.bytes,
-                    bannerCallback: () => _onClickBanner(),
-                    initialAbout: widget.signUpInfo.about ?? '',
-                    onAboutChanged: (value) {
-                      widget.signUpInfo.about = value;
-                    },
-                    initialPronouns: widget.signUpInfo.pronouns ?? '',
-                    onPronounsChanged: (value) {
-                      widget.signUpInfo.pronouns = value;
-                    },
-                    initialNip05: widget.signUpInfo.nip05 ?? '',
-                    onNip05Changed: (value) {
-                      widget.signUpInfo.nip05 = value;
-                    },
-                    initialWebsite: widget.signUpInfo.website ?? '',
-                    onWebsiteChanged: (value) {
-                      widget.signUpInfo.website = value;
-                    },
-                    initialLud06: widget.signUpInfo.lud06,
-                    onLud06Changed: (value) {
-                      widget.signUpInfo.lud06 = value;
-                    },
-                    initialLud16: widget.signUpInfo.lud16,
-                    onLud16Changed: (value) {
-                      widget.signUpInfo.lud16 = value;
-                    },
+                  child: Column(
+                    children: [
+                      if (widget.onPressedBack != null)
+                        Padding(
+                          padding: const EdgeInsets.all(30),
+                          child: Align(
+                            alignment: Alignment.topLeft,
+                            child: IconButton(
+                              icon: Icon(
+                                PhosphorIcons.arrowLeft,
+                                color: Theme.of(context).colorScheme.onSurface,
+                              ),
+                              onPressed: () => widget.onPressedBack!(),
+                            ),
+                          ),
+                        ),
+                      EditProfile(
+                        initialName: widget.signUpInfo.name ?? '',
+                        onNameChanged: (value) {
+                          widget.signUpInfo.name = value;
+                        },
+                        initialPicture: widget.signUpInfo.picture?.bytes,
+                        pictureCallback: () => _onClickPicture(),
+                        initialBanner: widget.signUpInfo.banner?.bytes,
+                        bannerCallback: () => _onClickBanner(),
+                        initialAbout: widget.signUpInfo.about ?? '',
+                        onAboutChanged: (value) {
+                          widget.signUpInfo.about = value;
+                        },
+                        initialPronouns: widget.signUpInfo.pronouns ?? '',
+                        onPronounsChanged: (value) {
+                          widget.signUpInfo.pronouns = value;
+                        },
+                        initialNip05: widget.signUpInfo.nip05 ?? '',
+                        onNip05Changed: (value) {
+                          widget.signUpInfo.nip05 = value;
+                        },
+                        initialWebsite: widget.signUpInfo.website ?? '',
+                        onWebsiteChanged: (value) {
+                          widget.signUpInfo.website = value;
+                        },
+                        initialLud06: widget.signUpInfo.lud06,
+                        onLud06Changed: (value) {
+                          widget.signUpInfo.lud06 = value;
+                        },
+                        initialLud16: widget.signUpInfo.lud16,
+                        onLud16Changed: (value) {
+                          widget.signUpInfo.lud16 = value;
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -176,9 +197,8 @@ class _OnboardingProfileState extends ConsumerState<OnboardingProfile> {
                     color: Theme.of(context).colorScheme.surface,
                     boxShadow: [
                       BoxShadow(
-                        color: Theme.of(
-                          context,
-                        ).colorScheme.surface.withValues(alpha: 0.1),
+                        color: Theme.of(context).colorScheme.surface
+                            .withValues(alpha: 0.1),
                         blurRadius: 10,
                         offset: Offset(0, -5),
                       ),

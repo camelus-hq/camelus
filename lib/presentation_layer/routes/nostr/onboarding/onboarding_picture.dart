@@ -8,6 +8,7 @@ import 'package:camelus/domain_layer/entities/onboarding_user_info.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../domain_layer/usecases/remove_image_metadata.dart';
 import '../../../atoms/camer_upload.dart';
@@ -15,6 +16,7 @@ import '../../../atoms/long_button.dart';
 
 class OnboardingPicture extends ConsumerStatefulWidget {
   final Function pictureCallback;
+  final Function? onPressedBack;
 
   final OnboardingUserInfo signUpInfo;
 
@@ -22,6 +24,7 @@ class OnboardingPicture extends ConsumerStatefulWidget {
     super.key,
     required this.pictureCallback,
     required this.signUpInfo,
+    this.onPressedBack,
   });
   @override
   ConsumerState<OnboardingPicture> createState() => _OnboardingPictureState();
@@ -87,11 +90,25 @@ class _OnboardingPictureState extends ConsumerState<OnboardingPicture> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: ResponsiveCenter(
-        maxWidth: 600,
+        maxWidth: 800,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            if (widget.onPressedBack != null)
+              Padding(
+                padding: const EdgeInsets.all(30),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: IconButton(
+                    icon: Icon(
+                      PhosphorIcons.arrowLeft,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                    onPressed: () => widget.onPressedBack!(),
+                  ),
+                ),
+              ),
             const Spacer(flex: 1),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -137,7 +154,9 @@ class _OnboardingPictureState extends ConsumerState<OnboardingPicture> {
                 width: double.infinity,
                 height: 40,
                 child: longButton(
-                  name: pictureSelected ? "next" : "skip",
+                  name: pictureSelected
+                      ? AppLocalizations.of(context)!.next
+                      : AppLocalizations.of(context)!.skip,
                   onPressed: (() {
                     widget.pictureCallback();
                   }),

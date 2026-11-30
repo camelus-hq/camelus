@@ -107,6 +107,14 @@ class _NostrOnboardingState extends ConsumerState<NostrOnboarding>
     );
   }
 
+  void _previousTab() {
+    _tabController.animateTo(
+      _tabController.index - 1,
+      curve: Curves.easeInOut,
+      duration: const Duration(milliseconds: 500),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final signUpInfo = ref.watch(onboardingProvider).signUpInfo;
@@ -242,12 +250,14 @@ class _NostrOnboardingState extends ConsumerState<NostrOnboarding>
                 pictureCallback: () {
                   _nextTab();
                 },
+                onPressedBack: _previousTab,
                 signUpInfo: signUpInfo,
               ),
               OnboardingProfile(
                 profileCallback: () {
                   _nextTab();
                 },
+                onPressedBack: _previousTab,
                 signUpInfo: signUpInfo,
               ),
               OnboardingStarterPack(

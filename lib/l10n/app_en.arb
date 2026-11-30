@@ -145,7 +145,7 @@
   "@additionalStarterPacks": {
     "description": "Additional starter packs section title"
   },
-  "continueWithAccounts": "continue with {count} accounts",
+  "continueWithAccounts": "{count, plural, one{continue with {count} account} other{continue with {count} accounts}}",
   "@continueWithAccounts": {
     "description": "Button text showing number of accounts selected",
     "placeholders": {
@@ -175,7 +175,7 @@
   "@followAll": {
     "description": "Button to follow all accounts in a starter pack"
   },
-  "followAccounts": "follow {count} accounts",
+  "followAccounts": "{count, plural, one{follow {count} account} other{follow {count} accounts}}",
   "@followAccounts": {
     "description": "Follow specific number of accounts",
     "placeholders": {

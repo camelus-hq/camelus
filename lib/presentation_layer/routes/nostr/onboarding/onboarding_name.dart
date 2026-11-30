@@ -2,6 +2,7 @@ import 'package:camelus/l10n/app_localizations.dart';
 import 'package:camelus/presentation_layer/atoms/long_button.dart';
 import 'package:camelus/domain_layer/entities/onboarding_user_info.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
@@ -48,6 +49,11 @@ class _OnboardingNameState extends ConsumerState<OnboardingName> {
     super.dispose();
   }
 
+  void _submit() {
+    _nameFocusNode.unfocus();
+    widget.submitCallback(_nameController.text);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -77,7 +83,14 @@ class _OnboardingNameState extends ConsumerState<OnboardingName> {
               child: TextField(
                 textAlign: TextAlign.start,
                 cursorRadius: const Radius.circular(50),
+                // Wraps long names visually, but a name is one line: Enter submits.
                 maxLines: 2,
+                keyboardType: TextInputType.name,
+                textInputAction: TextInputAction.next,
+                inputFormatters: [
+                  FilteringTextInputFormatter.singleLineFormatter,
+                ],
+                onEditingComplete: _submit,
                 textAlignVertical: TextAlignVertical.center,
                 autofocus: true,
                 focusNode: _nameFocusNode,
@@ -113,10 +126,7 @@ class _OnboardingNameState extends ConsumerState<OnboardingName> {
                       name: nameSelected
                           ? AppLocalizations.of(context)!.next
                           : AppLocalizations.of(context)!.skip,
-                      onPressed: () {
-                        _nameFocusNode.unfocus();
-                        widget.submitCallback(_nameController.text);
-                      },
+                      onPressed: _submit,
                       inverted: nameSelected,
                     );
                   },

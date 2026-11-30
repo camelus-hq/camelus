@@ -18,9 +18,9 @@ Widget longButton({
         // Disable the button if `disabled` is true and not in a loading state.
         onPressed: disabled && !loading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          disabledBackgroundColor: Theme.of(
-            context,
-          ).colorScheme.surfaceContainerHighest,
+          disabledBackgroundColor: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest,
           foregroundColor: inverted
               ? Theme.of(context).colorScheme.surface
               : Theme.of(context).colorScheme.inverseSurface,
@@ -41,7 +41,11 @@ Widget longButton({
             : Text(
                 name, // Button text.
                 style: TextStyle(
-                  color: inverted
+                  color: disabled
+                      // Material's disabled content opacity.
+                      ? Theme.of(context).colorScheme.onSurface
+                            .withValues(alpha: 0.38)
+                      : inverted
                       ? Theme.of(context).colorScheme.surface
                       : Theme.of(context).colorScheme.onSurface, // Text color.
                   fontSize: 18, // Font size for the text.

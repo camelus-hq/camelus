@@ -88,23 +88,15 @@ class _StarterPackCardState extends ConsumerState<StarterPackCard> {
                       Row(
                         children: [
                           Text(
-                            "by",
-                            style: TextStyle(
-                              fontSize: 14,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.inverseSurface,
+                            AppLocalizations.of(context)!.by(
+                              creatorMetadata?.name ??
+                                  Helpers.shortHr(widget.pack.pubKey),
                             ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            creatorMetadata?.name ??
-                                Helpers.shortHr(widget.pack.pubKey),
                             style: TextStyle(
                               fontSize: 14,
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.inverseSurface,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .inverseSurface,
                             ),
                           ),
                           const SizedBox(width: 8),

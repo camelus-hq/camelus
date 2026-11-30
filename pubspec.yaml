@@ -166,11 +166,11 @@ dependency_overrides:
   #       path: packages/rust_verifier
   #       ref: refactor/extract-ndk-core
   ndk_objectbox:
-     path: ../ndk/packages/objectbox
-    # git:
-    #    url: https://github.com/relaystr/ndk.git
-    #    path: packages/objectbox
-    #    ref: tmp/camelus/1-10-0
+     #path: ../ndk/packages/objectbox
+      git:
+        url: https://github.com/relaystr/ndk.git
+        path: packages/objectbox
+        ref: refactor/extract-ndk-core
 
   ndk_sembast:
      #path: ../ndk/packages/sembast

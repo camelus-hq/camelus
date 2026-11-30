@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ndk/ndk.dart';
+
 import 'domain_layer/entities/stored_account.dart';
 import 'l10n/app_localizations.dart';
 //import 'package:device_preview/device_preview.dart';
@@ -33,6 +34,8 @@ import 'presentation_layer/routing/routes.dart';
 import 'theme.dart' show getThemeVariants;
 
 const devDeviceFrame = true;
+
+const _macOSTitleBarHeight = 28.0;
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -225,36 +228,28 @@ class MyApp extends ConsumerWidget {
       showPerformanceOverlay: developerSettings.showPerformanceOverlay,
 
       builder: (context, child) {
-        if (_isDesktopPlatform) {
-          return DragToResizeArea(
-            child: Stack(
-              children: [
-                child!,
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: SizedBox(
-                    height: 32,
-                    child: Row(
-                      children: [
-                        Expanded(child: DragToMoveArea(child: Container())),
-                        SizedBox(
-                          width: 154,
-                          child: WindowCaption(
-                            brightness: Theme.of(context).brightness,
-                            backgroundColor: Colors.transparent,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          );
-        }
-        return child!;
+        if (!_isDesktopPlatform) return child!;
+
+        final isMacOS = defaultTargetPlatform == TargetPlatform.macOS;
+        // A strip above the content, so window controls never cover it.
+        final windowFrame = ColoredBox(
+          color: Theme.of(context).colorScheme.surface,
+          child: Column(
+            children: [
+              SizedBox(
+                height: isMacOS ? _macOSTitleBarHeight : kWindowCaptionHeight,
+                child: isMacOS
+                    ? const DragToMoveArea(child: SizedBox.expand())
+                    : WindowCaption(
+                        brightness: Theme.of(context).brightness,
+                        backgroundColor: Colors.transparent,
+                      ),
+              ),
+              Expanded(child: child!),
+            ],
+          ),
+        );
+        return isMacOS ? windowFrame : DragToResizeArea(child: windowFrame);
       },
     );
   }

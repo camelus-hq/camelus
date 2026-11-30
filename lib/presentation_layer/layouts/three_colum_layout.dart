@@ -31,24 +31,15 @@ class ThreeColumnLayout extends StatelessWidget {
           final showRightSidebar =
               constraints.maxWidth >= minWidthForRightSidebar;
 
-          // Calculate responsive main content width
-          double mainContentWidth;
-          if (showRightSidebar) {
-            // With right sidebar: use remaining space but respect min/max
-            final availableWidth =
-                constraints.maxWidth - leftSidebarWidth - rightSidebarWidth;
-            mainContentWidth = availableWidth.clamp(
-              minMainContentWidth,
-              maxMainContentWidth,
-            );
-          } else {
-            // Without right sidebar: use remaining space but respect min/max
-            final availableWidth = constraints.maxWidth - leftSidebarWidth;
-            mainContentWidth = availableWidth.clamp(
-              minMainContentWidth,
-              maxMainContentWidth,
-            );
-          }
+          final availableWidth =
+              constraints.maxWidth -
+              leftSidebarWidth -
+              (showRightSidebar ? rightSidebarWidth : 0);
+          // Desktop layout starts before leftSidebar + minMainContent fits.
+          final mainContentWidth = availableWidth.clamp(
+            0.0,
+            maxMainContentWidth,
+          );
 
           final totalWidth =
               leftSidebarWidth +

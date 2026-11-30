@@ -13,10 +13,11 @@ class MnemonicSentenceGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 400,
-      width: 500,
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 500),
       child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
         gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: 150,
           mainAxisExtent: 50,

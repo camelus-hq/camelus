@@ -276,7 +276,11 @@ class _NostrOnboardingState extends ConsumerState<NostrOnboarding>
               //   },
               //   userInfo: signUpInfo,
               // ),
-              OnboardingDone(submitCallback: () {}, userInfo: signUpInfo),
+              OnboardingDone(
+                submitCallback: () {},
+                onPressedBack: _previousTab,
+                userInfo: signUpInfo,
+              ),
             ],
           ),
         ],

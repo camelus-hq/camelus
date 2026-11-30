@@ -81,6 +81,18 @@
   "@privacyPolicy": {
     "description": "Privacy policy link text"
   },
+  "acceptTermsAndPrivacy": "I have read and accept the {terms} and the {privacy}",
+  "@acceptTermsAndPrivacy": {
+    "description": "Terms acceptance checkbox label; {terms} and {privacy} become links",
+    "placeholders": {
+      "terms": {
+        "type": "String"
+      },
+      "privacy": {
+        "type": "String"
+      }
+    }
+  },
   "settingUpYourAccount": "setting up your account",
   "@settingUpYourAccount": {
     "description": "Loading message during account setup"
@@ -112,10 +124,6 @@
   "regenerate": "regenerate",
   "@regenerate": {
     "description": "Regenerate button label"
-  },
-  "copiedSeedPhraseToClipboard": "copied seed phrase to clipboard",
-  "@copiedSeedPhraseToClipboard": {
-    "description": "Snackbar message when seed phrase is copied"
   },
   "copy": "copy",
   "@copy": {

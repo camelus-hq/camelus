@@ -16,6 +16,7 @@ import '../../../providers/nostr_lists_follow_state_provider.dart';
 
 class OnboardingStarterPack extends ConsumerStatefulWidget {
   final Function(List<String>) submitCallback;
+  final Function? onPressedBack;
   final OnboardingUserInfo userInfo;
   final String? invitedByPubkey;
 
@@ -24,6 +25,7 @@ class OnboardingStarterPack extends ConsumerStatefulWidget {
     required this.submitCallback,
     required this.userInfo,
     this.invitedByPubkey,
+    this.onPressedBack,
   });
 
   @override
@@ -102,8 +104,16 @@ class _OnboardingStarterPackState extends ConsumerState<OnboardingStarterPack> {
 
     return Scaffold(
       appBar: AppBar(
-        leading: Container(),
-        leadingWidth: 0,
+        automaticallyImplyLeading: false,
+        leading: widget.onPressedBack == null
+            ? null
+            : IconButton(
+                icon: Icon(
+                  PhosphorIcons.arrowLeft,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                onPressed: () => widget.onPressedBack!(),
+              ),
         title: widget.invitedByPubkey == null
             ? Text(AppLocalizations.of(context)!.starterPacks)
             : Text(AppLocalizations.of(context)!.additionalStarterPacks),
@@ -127,9 +137,8 @@ class _OnboardingStarterPackState extends ConsumerState<OnboardingStarterPack> {
                 height: 40,
                 child: longButton(
                   name: selectedPubkeys.isNotEmpty
-                      ? AppLocalizations.of(
-                          context,
-                        )!.continueWithAccounts(selectedPubkeys.length)
+                      ? AppLocalizations.of(context)!
+                            .continueWithAccounts(selectedPubkeys.length)
                       : AppLocalizations.of(context)!.selectStarterPack,
                   onPressed: (() {
                     widget.submitCallback(selectedPubkeys);
@@ -308,9 +317,9 @@ class _OnboardingOpenStarterPackState
                             Text(
                               displayMetadata?.about ?? "",
                               style: TextStyle(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.inverseSurface,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .inverseSurface,
                                 fontSize: 12,
                               ),
                               maxLines: 3,
@@ -340,9 +349,8 @@ class _OnboardingOpenStarterPackState
               child: longButton(
                 name: nothingOfOwnSelected
                     ? AppLocalizations.of(context)!.followAll
-                    : AppLocalizations.of(
-                        context,
-                      )!.followAccounts(ownSelectedCount),
+                    : AppLocalizations.of(context)!
+                          .followAccounts(ownSelectedCount),
                 onPressed: (() {
                   setState(() {
                     if (nothingOfOwnSelected) {

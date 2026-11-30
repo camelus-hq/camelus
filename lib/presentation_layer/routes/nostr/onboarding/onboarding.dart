@@ -266,6 +266,7 @@ class _NostrOnboardingState extends ConsumerState<NostrOnboarding>
                   signUpInfo.followPubkeys = followPubkeys;
                   _nextTab();
                 },
+                onPressedBack: _previousTab,
                 userInfo: signUpInfo,
               ),
               // OnboardingFollowGraph(

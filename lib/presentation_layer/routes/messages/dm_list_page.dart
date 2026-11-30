@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import 'package:ndk/shared/nips/nip19/nip19.dart';
+import 'package:ndk_core/shared/nips/nip19/nip19.dart';
 import '../../../domain_layer/entities/dm_conversation.dart';
 import '../../atoms/my_profile_picture.dart';
 import '../../components/dm/dm_conversation_tile.dart';

@@ -4,5 +4,5 @@ client_package_path: ../apipod_client
 server_test_tools_path: test/integration/test_tools
 
 extraClasses:
-  #- package:ndk/domain_layer/entities/nip_01_event.dart:Nip01Event
-  - package:ndk/data_layer/models/nip_01_event_model.dart:Nip01EventModel
+  #- package:ndk_core/domain_layer/entities/nip_01_event.dart:Nip01Event
+  - package:ndk_core/data_layer/models/nip_01_event_model.dart:Nip01EventModel

@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:developer';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:ndk/shared/nips/nip19/nip19.dart';
+import 'package:ndk_core/shared/nips/nip19/nip19.dart';
 import 'package:camelus/data_layer/data_sources/http_request_data_source.dart';
 
 import '../../../domain_layer/entities/nostr_note.dart';

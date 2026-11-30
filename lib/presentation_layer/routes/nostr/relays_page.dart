@@ -49,10 +49,16 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                     future: ndk.connectivity.getRelayInfo(url),
                     builder: (context, infoSnapshot) {
                       final relayInfo = infoSnapshot.data;
+                      final icon = relayInfo?.icon;
+                      final name = relayInfo?.name;
+                      final description = relayInfo?.description;
+                      final contact = relayInfo?.contact;
+                      final privacyPolicy = relayInfo?.privacyPolicy;
+                      final termsOfService = relayInfo?.termsOfService;
                       final hasPrivacyPolicy =
-                          relayInfo?.privacyPolicy.isNotEmpty ?? false;
+                          privacyPolicy?.isNotEmpty ?? false;
                       final hasTermsOfService =
-                          relayInfo?.termsOfService.isNotEmpty ?? false;
+                          termsOfService?.isNotEmpty ?? false;
 
                       return Card(
                         margin: const EdgeInsets.symmetric(
@@ -66,13 +72,13 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                             children: [
                               Row(
                                 children: [
-                                  relayInfo?.icon != null
+                                  icon != null
                                       ? ClipRRect(
                                           borderRadius: BorderRadius.circular(
                                             8.0,
                                           ),
                                           child: Image.network(
-                                            relayInfo!.icon,
+                                            icon!,
                                             width: 50,
                                             height: 50,
                                             fit: BoxFit.cover,
@@ -119,8 +125,8 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Text(
-                                          (relayInfo?.name.isNotEmpty ?? false)
-                                              ? relayInfo!.name
+                                          (name?.isNotEmpty ?? false)
+                                              ? name!
                                               : url,
                                           style: const TextStyle(
                                             fontSize: 18,
@@ -191,11 +197,11 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                               ),
                               const SizedBox(height: 10),
 
-                              if (relayInfo?.description.isNotEmpty ?? false)
+                              if (description?.isNotEmpty ?? false)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 12.0),
                                   child: Text(
-                                    relayInfo!.description,
+                                    description!,
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: Theme.of(
@@ -207,11 +213,11 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                   ),
                                 ),
 
-                              if (relayInfo?.contact.isNotEmpty ?? false)
+                              if (contact?.isNotEmpty ?? false)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 12.0),
                                   child: Text(
-                                    "contact: ${relayInfo!.contact}",
+                                    "contact: ${contact!}",
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: Theme.of(
@@ -234,7 +240,7 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                         TextButton(
                                           onPressed: () async {
                                             launchUrlString(
-                                              relayInfo!.privacyPolicy,
+                                              privacyPolicy!,
                                               mode: LaunchMode
                                                   .externalApplication,
                                             );
@@ -278,7 +284,7 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                         TextButton(
                                           onPressed: () async {
                                             launchUrlString(
-                                              relayInfo!.termsOfService,
+                                              termsOfService!,
                                               mode: LaunchMode
                                                   .externalApplication,
                                             );

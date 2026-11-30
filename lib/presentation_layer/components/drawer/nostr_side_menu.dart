@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:ndk_flutter/ndk_flutter.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:ndk/shared/nips/nip19/nip19.dart';
+import 'package:ndk_core/shared/nips/nip19/nip19.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../providers/app_bar_provider/app_bottom_bar_provider.dart';
 import '../../providers/wallet_settings_provider.dart';
@@ -65,13 +65,13 @@ class NostrSideMenu extends ConsumerWidget {
                   style: const TextStyle(color: Colors.white),
                 ),
                 const SizedBox(height: 40),
-                QrImageView(
-                  data: "nostr:$nprofile",
-                  version: QrVersions.auto,
-                  size: 300.0,
-                  backgroundColor: Colors.white,
-
-                  //embeddedImage: AssetImage('assets/app_icons/icon.png'),
+                SizedBox(
+                  width: 300.0,
+                  height: 300.0,
+                  child: QrCodeView(
+                    data: "nostr:$nprofile",
+                    backgroundColor: Colors.white,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 GestureDetector(

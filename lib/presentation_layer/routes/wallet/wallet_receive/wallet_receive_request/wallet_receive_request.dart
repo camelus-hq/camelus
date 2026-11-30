@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import 'package:pretty_qr_code/pretty_qr_code.dart';
+import 'package:ndk_flutter/ndk_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../helpers/wallet_number_formatting.dart';
@@ -110,14 +110,9 @@ class WalletReceiveRequest extends ConsumerWidget {
                                   color: Colors.white,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
-                                child: PrettyQrView.data(
+                                child: QrCodeView(
                                   data: state.request!,
-                                  decoration: const PrettyQrDecoration(
-                                    shape: PrettyQrSmoothSymbol(
-                                      color: Colors.black,
-                                    ),
-                                    background: Colors.white,
-                                  ),
+                                  backgroundColor: Colors.white,
                                 ),
                               ),
                               if (state.isSuccess)

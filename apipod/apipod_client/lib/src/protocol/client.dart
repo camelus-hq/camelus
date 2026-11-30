@@ -16,12 +16,12 @@ import 'package:apipod_client/src/protocol/app_update_data.dart' as _i3;
 import 'package:apipod_client/src/protocol/short_links/short_link_invite_data.dart'
     as _i4;
 import 'package:apipod_client/src/protocol/bloom_filter_data.dart' as _i5;
-import 'package:ndk/domain_layer/entities/nip_01_event.dart' as _i6;
+import 'package:ndk_core/domain_layer/entities/nip_01_event.dart' as _i6;
 import 'package:apipod_client/src/protocol/nip05/nip_05_response_spy.dart'
     as _i7;
 import 'package:apipod_client/src/protocol/nip05/check_name_result_spy.dart'
     as _i8;
-import 'package:ndk/data_layer/models/nip_01_event_model.dart' as _i9;
+import 'package:ndk_core/data_layer/models/nip_01_event_model.dart' as _i9;
 import 'package:apipod_client/src/protocol/trends/trends_response.dart' as _i10;
 import 'protocol.dart' as _i11;
 

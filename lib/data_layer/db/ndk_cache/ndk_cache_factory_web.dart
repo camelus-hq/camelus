@@ -1,8 +1,9 @@
-import 'package:ndk/data_layer/repositories/wallets/sembast_wallets_repo.dart';
 import 'package:ndk/domain_layer/entities/wallet/wallet.dart';
 import 'package:ndk/domain_layer/entities/wallet/wallet_transaction.dart';
 import 'package:ndk/domain_layer/entities/wallet/wallet_type.dart';
+import 'package:ndk/domain_layer/repositories/wallets_repo.dart';
 import 'package:ndk/ndk.dart';
+import 'package:ndk_sembast/ndk_sembast.dart';
 import 'package:sembast_web/sembast_web.dart';
 
 Future<CacheManager> createNdkCacheManager() async {
@@ -11,20 +12,37 @@ Future<CacheManager> createNdkCacheManager() async {
   );
 
   final walletsRepo = SembastWalletsRepo(database);
+  await walletsRepo.initializeWalletDefaults();
 
-  MyCombinedDb combinedDb = MyCombinedDb(database, walletsRepo: walletsRepo);
-
-  return combinedDb;
+  return MyCombinedDb(database, walletsRepo: walletsRepo);
 }
 
-class MyCombinedDb extends SembastCacheManager implements SembastWalletsRepo {
-  final SembastWalletsRepo _walletsRepo;
-  MyCombinedDb(super.database, {required SembastWalletsRepo walletsRepo})
-    : _walletsRepo = walletsRepo;
+/// Combines the NDK cache and wallet storage on the same Sembast database.
+class MyCombinedDb extends SembastCacheManager implements WalletsRepo {
+  final WalletsRepo _walletsRepo;
+
+  MyCombinedDb(Database database, {required WalletsRepo walletsRepo})
+    : _walletsRepo = walletsRepo,
+      super(database);
 
   @override
-  Future<void> clearWalletRepoData() {
-    return _walletsRepo.clearWalletRepoData();
+  Future<List<Wallet>> getWallets({List<String>? ids}) {
+    return _walletsRepo.getWallets(ids: ids);
+  }
+
+  @override
+  Future<Wallet> getWallet(String id) {
+    return _walletsRepo.getWallet(id);
+  }
+
+  @override
+  Future<void> storeWallet(Wallet wallet) {
+    return _walletsRepo.storeWallet(wallet);
+  }
+
+  @override
+  Future<void> removeWallet(String walletId) {
+    return _walletsRepo.removeWallet(walletId);
   }
 
   @override
@@ -35,6 +53,16 @@ class MyCombinedDb extends SembastCacheManager implements SembastWalletsRepo {
   @override
   String? getDefaultWalletIdForSending() {
     return _walletsRepo.getDefaultWalletIdForSending();
+  }
+
+  @override
+  void setDefaultWalletForReceiving(String? walletId) {
+    _walletsRepo.setDefaultWalletForReceiving(walletId);
+  }
+
+  @override
+  void setDefaultWalletForSending(String? walletId) {
+    _walletsRepo.setDefaultWalletForSending(walletId);
   }
 
   @override
@@ -55,43 +83,8 @@ class MyCombinedDb extends SembastCacheManager implements SembastWalletsRepo {
   }
 
   @override
-  Future<Wallet> getWallet(String id) {
-    return _walletsRepo.getWallet(id);
-  }
-
-  @override
-  Future<List<Wallet>> getWallets({List<String>? ids}) {
-    return _walletsRepo.getWallets(ids: ids);
-  }
-
-  @override
-  Future<void> initializeWalletDefaults() {
-    return _walletsRepo.initializeWalletDefaults();
-  }
-
-  @override
-  Future<void> removeWallet(String walletId) {
-    return _walletsRepo.removeWallet(walletId);
-  }
-
-  @override
   Future<void> saveTransactions(List<WalletTransaction> transactions) {
     return _walletsRepo.saveTransactions(transactions);
-  }
-
-  @override
-  void setDefaultWalletForReceiving(String? walletId) {
-    _walletsRepo.setDefaultWalletForReceiving(walletId);
-  }
-
-  @override
-  void setDefaultWalletForSending(String? walletId) {
-    _walletsRepo.setDefaultWalletForSending(walletId);
-  }
-
-  @override
-  Future<void> storeWallet(Wallet wallet) {
-    return _walletsRepo.storeWallet(wallet);
   }
 
   @override

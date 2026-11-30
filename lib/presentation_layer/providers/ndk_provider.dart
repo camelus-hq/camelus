@@ -1,3 +1,4 @@
+import 'package:ndk/domain_layer/repositories/wallets_repo.dart';
 import 'package:ndk/ndk.dart';
 import 'package:ndk_flutter/ndk_flutter.dart';
 import 'package:riverpod/riverpod.dart';
@@ -17,6 +18,7 @@ final ndkProvider = Provider<Ndk>((ref) {
   final NdkConfig ndkConfig = NdkConfig(
     engine: NdkEngine.JIT,
     cache: db!,
+    walletsRepo: db is WalletsRepo ? db as WalletsRepo : null,
     eventVerifier: eventVerifier,
     bootstrapRelays: camelusBootstrapRelays,
     logLevel: Logger.logLevels.info,
@@ -36,6 +38,7 @@ final ndkProviderLight = Provider<Ndk>((ref) {
 
   final NdkConfig ndkConfig = NdkConfig(
     cache: db!,
+    walletsRepo: db is WalletsRepo ? db as WalletsRepo : null,
     eventVerifier: eventVerifier,
     bootstrapRelays: [],
     logLevel: Logger.logLevels.warning,

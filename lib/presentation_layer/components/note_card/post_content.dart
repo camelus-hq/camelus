@@ -42,7 +42,7 @@ class PostContentWidget extends ConsumerWidget {
   const PostContentWidget({
     super.key,
     required this.post,
-    required final double fontSize,
+    required double fontSize,
     this.suppressedVideoId,
     this.suppressedVideoLink,
   }) : _fontSize = fontSize;

@@ -480,7 +480,7 @@
           "name": "report",
           "columnType": 8,
           "isNullable": false,
-          "dartType": "package:ndk/domain_layer/entities/nip_01_event.dart:Nip01Event"
+          "dartType": "package:ndk_core/domain_layer/entities/nip_01_event.dart:Nip01Event"
         },
         {
           "name": "author",

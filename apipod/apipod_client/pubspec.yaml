@@ -2,17 +2,21 @@ name: apipod_client
 description: Starting point for a Serverpod client.
 
 environment:
-  sdk: '>=3.3.0 <4.0.0'
+  sdk: '>=3.13.0 <4.0.0'
 
 dependencies:
   serverpod_client: 3.3.1
-  ndk: '>=0.7.1 <1.0.0'
-
+  ndk: ^0.11.0-dev.2
+  ndk_core: ^0.1.0
 
 dependency_overrides:
-  #ndk:
-    #path: ../../../ndk/packages/ndk
-    # git:
-    #   url: https://github.com/relaystr/ndk.git
-    #   path: packages/ndk
-       #ref: search-usecase
+  ndk:
+    git:
+      url: https://github.com/relaystr/ndk.git
+      path: packages/ndk
+      ref: refactor/extract-ndk-core
+  ndk_core:
+    git:
+      url: https://github.com/relaystr/ndk.git
+      path: packages/ndk_core
+      ref: refactor/extract-ndk-core

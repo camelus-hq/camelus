@@ -29,7 +29,7 @@ import 'subscription.dart' as _i16;
 import 'trends/trends_response.dart' as _i17;
 import 'trends/trends_snapshot.dart' as _i18;
 import 'trends/trends_top_item.dart' as _i19;
-import 'package:ndk/data_layer/models/nip_01_event_model.dart' as _i20;
+import 'package:ndk_core/data_layer/models/nip_01_event_model.dart' as _i20;
 export 'app_update_data.dart';
 export 'bloom_filter_data.dart';
 export 'bloom_filter_events.dart';
@@ -624,7 +624,7 @@ class Protocol extends _i1.SerializationManagerServer {
           columnType: _i2.ColumnType.json,
           isNullable: false,
           dartType:
-              'package:ndk/data_layer/models/nip_01_event_model.dart:Nip01EventModel',
+              'package:ndk_core/data_layer/models/nip_01_event_model.dart:Nip01EventModel',
         ),
         _i2.ColumnDefinition(
           name: 'author',

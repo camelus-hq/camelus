@@ -18,7 +18,7 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 version: 1.10.1+93
 
 environment:
-  sdk: ">=3.9.2 <4.0.0"
+  sdk: ">=3.13.0 <4.0.0"
 
 # Dependencies specify other packages that your package needs in order to work.
 # To automatically upgrade your package dependencies to the latest versions
@@ -35,7 +35,7 @@ dependencies:
   cupertino_icons: ^1.0.2
   flutter_hooks: ^0.21.2
   riverpod: ^3.0.3
-  riverpod_annotation: ^3.0.3
+  riverpod_annotation: ^4.0.8
   flutter_riverpod: ^3.0.3
   http: ^1.2.1
   flutter_svg: ^2.0.7
@@ -55,7 +55,6 @@ dependencies:
   image_picker: ^1.2.3
   mime: ^2.0.0
   photo_view: ^0.15.0
-  qr_flutter: ^4.0.0
   shared_preferences: ^2.5.5
 
   custom_refresh_indicator: ^4.0.1
@@ -74,8 +73,8 @@ dependencies:
   rxdart: ^0.28.0
   shimmer: ^3.0.0
   flutter_force_directed_graph: ^1.0.7
-  objectbox: ^5.3.2
-  objectbox_flutter_libs: any
+  objectbox: ^6.0.0-preview.6
+  objectbox_flutter_libs: ^6.0.0-preview.6
   sembast: ^3.8.9+1
   sembast_web: ^2.4.5+1
   intl: any
@@ -84,12 +83,14 @@ dependencies:
   phosphoricons_flutter: ^1.0.0
 
   # ndk imports
-  ndk: ^0.9.0
-  ndk_flutter: ^0.9.0
+  ndk: ^0.11.0-dev.2
+  ndk_core: ^0.1.0
+  ndk_flutter: ^0.10.3-dev.2
   #nip07_event_signer: ^1.0.10-dev.5
   #ndk_rust_verifier: ^0.5.0
 
-  ndk_objectbox: ^0.2.12+1
+  ndk_objectbox: ^0.3.1-dev.1
+  ndk_sembast: ^0.1.0
   
   
   image: ^4.3.0
@@ -106,8 +107,7 @@ dependencies:
   connectivity_plus: ^6.1.4
   flutter_link_previewer: ^4.2.1
   visibility_detector: ^0.4.0+2
-  pretty_qr_code: ^3.5.0
-  mobile_scanner: ^7.4.0
+  mobile_scanner: ^7.5.0
   bolt11_decoder: ^1.0.2
   decimal: ^2.3.3
   video_player: ^2.13.0
@@ -134,35 +134,50 @@ dependency_overrides:
        #ref: tmp/camelus/1-10-0
 
   ndk:
-     path: ../ndk/packages/ndk
-  #   #  git:
-  #   #    url: https://github.com/relaystr/ndk.git
-  #   #    path: packages/ndk
-  #   #    ref: tmp/camelus/1-10-0
-    
+     #path: ../ndk/packages/ndk
+      git:
+        url: https://github.com/relaystr/ndk.git
+        path: packages/ndk
+        ref: refactor/extract-ndk-core
+
+  ndk_core:
+     #path: ../ndk/packages/ndk_core
+      git:
+        url: https://github.com/relaystr/ndk.git
+        path: packages/ndk_core
+        ref: refactor/extract-ndk-core
+
   ndk_flutter:
-     path: ../ndk/packages/ndk_flutter
-    #  git:
-    #    url: https://github.com/relaystr/ndk.git
-    #    path: packages/ndk_flutter
-    #    ref: tmp/camelus/1-10-0
+     #path: ../ndk/packages/ndk_flutter
+    git:
+      url: https://github.com/relaystr/ndk.git
+      path: packages/ndk_flutter
+      ref: refactor/extract-ndk-core
   # nip07_event_signer:
   #   path: ../ndk/packages/nip07_event_signer
     #  git:
     #    url: https://github.com/relaystr/ndk.git
     #    path: packages/nip07_event_signer
     #    ref: tmp/camelus/1-10-0
-  #ndk_rust_verifier:
-  #  path: ../ndk/packages/rust_verifier
-    #git:
-    #  url: https://github.com/relaystr/ndk.git
-    #  path: packages/rust_verifier
+  # ndk_rust_verifier:
+  # #  path: ../ndk/packages/rust_verifier
+  #     git:
+  #       url: https://github.com/relaystr/ndk.git
+  #       path: packages/rust_verifier
+  #       ref: refactor/extract-ndk-core
   ndk_objectbox:
      path: ../ndk/packages/objectbox
     # git:
     #    url: https://github.com/relaystr/ndk.git
     #    path: packages/objectbox
     #    ref: tmp/camelus/1-10-0
+
+  ndk_sembast:
+     #path: ../ndk/packages/sembast
+      git:
+        url: https://github.com/relaystr/ndk.git
+        path: packages/sembast
+        ref: refactor/extract-ndk-core
 
   #ndk_amber:
     #path: ../ndk/packages/amber
@@ -187,11 +202,10 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^6.0.0
-  custom_lint: ^0.8.1
-  riverpod_lint: ^3.0.3 
+  riverpod_lint: ^3.2.0
   #riverpod_generator: ^2.4.3
-  test: ^1.25.7
-  objectbox_generator: any
+  test: ^1.32.0
+  objectbox_generator: ^6.0.0-preview.6
  
 
   

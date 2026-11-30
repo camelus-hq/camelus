@@ -217,7 +217,7 @@ class OtsoExternalSyncEndpoint extends Endpoint {
   }
 
   Future<T> _withSession<T>(Future<T> Function(Session session) operation,
-      {final bool enableLogging = false}) async {
+      {bool enableLogging = false}) async {
     _pod ??= Serverpod.instance;
 
     final session = await _pod!.createSession(

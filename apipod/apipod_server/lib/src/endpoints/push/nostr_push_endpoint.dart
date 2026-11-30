@@ -97,7 +97,7 @@ class NostrPushEndpoint extends Endpoint {
 
   /// Helper method to execute operations with fresh sessions
   Future<T> _withSession<T>(Future<T> Function(Session session) operation,
-      {final bool enableLogging = false}) async {
+      {bool enableLogging = false}) async {
     _pod ??= Serverpod.instance;
 
     final session = await _pod!.createSession(
@@ -352,6 +352,7 @@ class NostrPushEndpoint extends Endpoint {
       final wrappedEvent = await ndk.GiftWrap.wrapEvent(
         recipientPublicKey: pubkeyTag[1],
         sealEvent: event,
+        eventSignerFactory: const ndk.Bip340EventSignerFactory(),
       );
 
       final wrappedEventModel = ndk.Nip01EventModel.fromEntity(wrappedEvent);

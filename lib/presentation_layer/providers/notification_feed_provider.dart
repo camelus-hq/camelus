@@ -5,7 +5,7 @@ import 'package:rxdart/rxdart.dart';
 
 import '../../domain_layer/entities/nostr_note.dart';
 
-import 'package:ndk/shared/nips/nip19/nip19.dart';
+import 'package:ndk_core/shared/nips/nip19/nip19.dart';
 import 'app_bar_provider/app_bottom_bar_provider.dart';
 import 'db_app_provider.dart';
 import 'get_notes_provider.dart';

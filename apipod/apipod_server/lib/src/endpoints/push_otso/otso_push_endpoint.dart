@@ -97,7 +97,7 @@ class OtsoPushEndpoint extends Endpoint {
   /// helper method to execute operations with fresh sessions
   /// creates a new session for the given operation
   Future<T> _withSession<T>(Future<T> Function(Session session) operation,
-      {final bool enableLogging = false}) async {
+      {bool enableLogging = false}) async {
     _pod ??= Serverpod.instance;
 
     final session = await _pod!.createSession(
@@ -337,6 +337,7 @@ class OtsoPushEndpoint extends Endpoint {
         final wrappedEvent = await ndk.GiftWrap.wrapEvent(
           recipientPublicKey: devicePubkeyToNotify,
           sealEvent: event,
+          eventSignerFactory: const ndk.Bip340EventSignerFactory(),
         );
 
         final wrappedEventModel = ndk.Nip01EventModel.fromEntity(wrappedEvent);

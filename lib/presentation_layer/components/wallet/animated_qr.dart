@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ndk/entities.dart';
-import 'package:pretty_qr_code/pretty_qr_code.dart';
+import 'package:ndk_flutter/ndk_flutter.dart';
 import 'package:ur/cashu_token_ur_encoder.dart';
 import 'package:ur/ur_encoder.dart';
 
@@ -141,12 +141,9 @@ class _AnimatedQrState extends ConsumerState<AnimatedQr> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: PrettyQrView.data(
+          child: QrCodeView(
             data: qrData,
-            decoration: const PrettyQrDecoration(
-              shape: PrettyQrSmoothSymbol(color: Colors.black),
-              background: Colors.white,
-            ),
+            backgroundColor: Colors.white,
           ),
         ),
         const SizedBox(height: 8),

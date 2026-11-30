@@ -20,8 +20,8 @@ import '../endpoints/otso_external_sync/otso_external_sync_endpoint.dart'
 import '../endpoints/push/nostr_push_endpoint.dart' as _i7;
 import '../endpoints/push_otso/otso_push_endpoint.dart' as _i8;
 import '../endpoints/trends/trends_endpoint.dart' as _i9;
-import 'package:ndk/domain_layer/entities/nip_01_event.dart' as _i10;
-import 'package:ndk/data_layer/models/nip_01_event_model.dart' as _i11;
+import 'package:ndk_core/domain_layer/entities/nip_01_event.dart' as _i10;
+import 'package:ndk_core/data_layer/models/nip_01_event_model.dart' as _i11;
 
 class Endpoints extends _i1.EndpointDispatch {
   @override

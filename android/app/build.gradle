@@ -1,6 +1,5 @@
 plugins {
     id "com.android.application"
-    id "kotlin-android"
     id "dev.flutter.flutter-gradle-plugin"
     id "com.google.protobuf"
     id 'com.google.gms.google-services'
@@ -39,8 +38,7 @@ if (flutterVersionName == null) {
 
 
 android {
-    compileSdk 36
-    //flutter.ndkVersion
+    compileSdk flutter.compileSdkVersion
     ndkVersion "29.0.14206865"
 
     compileOptions {
@@ -49,8 +47,10 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+        }
     }
 
     sourceSets {

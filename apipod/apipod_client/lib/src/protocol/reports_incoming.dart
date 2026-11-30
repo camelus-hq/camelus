@@ -11,7 +11,7 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'package:serverpod_client/serverpod_client.dart' as _i1;
-import 'package:ndk/data_layer/models/nip_01_event_model.dart' as _i2;
+import 'package:ndk_core/data_layer/models/nip_01_event_model.dart' as _i2;
 
 abstract class ReportsIncoming implements _i1.SerializableModel {
   ReportsIncoming._({

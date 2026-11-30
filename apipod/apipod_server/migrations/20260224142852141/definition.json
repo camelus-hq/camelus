@@ -638,7 +638,7 @@
           "name": "report",
           "columnType": 8,
           "isNullable": false,
-          "dartType": "package:ndk/data_layer/models/nip_01_event_model.dart:Nip01EventModel"
+          "dartType": "package:ndk_core/data_layer/models/nip_01_event_model.dart:Nip01EventModel"
         },
         {
           "__className__": "serverpod.ColumnDefinition",

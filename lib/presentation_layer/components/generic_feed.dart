@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/feeds_config.dart';
 import '../../domain_layer/entities/feed_filter.dart';
+import '../../domain_layer/entities/feed_view_model.dart';
 import '../../l10n/app_localizations.dart';
 import '../atoms/new_posts_available.dart';
 import '../atoms/refresh_indicator_no_need.dart';
@@ -203,10 +204,10 @@ class ScrollablePostsList extends ConsumerWidget {
             : state.timelineRootAndReplyNotes,
       ),
     );
-    final endOfRootNotes = ref.watch(
+    final paginationState = ref.watch(
       genericFeedStateProvider(
         feedFilter,
-      ).select((state) => state.endOfRootNotes),
+      ).select((state) => state.paginationState),
     );
     final genericFeedStateNoti = ref.read(
       genericFeedStateProvider(feedFilter).notifier,
@@ -219,20 +220,22 @@ class ScrollablePostsList extends ConsumerWidget {
       controller: usePrimaryScrollController ? null : scrollController,
       primary: usePrimaryScrollController,
       padding: feedPadding,
-      cacheExtent: 2000,
+      cacheExtent: 600,
       physics: const AlwaysScrollableScrollPhysics(
         parent: BouncingScrollPhysics(),
       ),
       itemCount: timelineNotes.length + 1,
       itemBuilder: (BuildContext context, int index) {
         if (index == timelineNotes.length) {
-          if (endOfRootNotes) {
+          if (paginationState == FeedPaginationState.endOfFeed) {
             return NoMoreNotes();
           }
           return SkeletonNote(
-            renderCallback: () {
-              genericFeedStateNoti.loadMore();
-            },
+            renderCallback: paginationState == FeedPaginationState.idle
+                ? () {
+                    genericFeedStateNoti.loadMore();
+                  }
+                : null,
           );
         }
         final note = timelineNotes[index];

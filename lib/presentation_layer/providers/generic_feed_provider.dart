@@ -21,6 +21,11 @@ class GenericFeedState extends Notifier<FeedViewModel> {
   StreamSubscription<List<NostrNote>>? _freshNotesSubscription;
   StreamSubscription<List<NostrNote>>? _timelineSubscription;
 
+  final Set<String> _timelineRootIds = {};
+  final Set<String> _timelineAllIds = {};
+  final Set<String> _newRootIds = {};
+  final Set<String> _newAllIds = {};
+
   @override
   FeedViewModel build() {
     final notesP = ref.read(getNotesProvider);
@@ -46,7 +51,7 @@ class GenericFeedState extends Notifier<FeedViewModel> {
     });
     _setupSubscription(feedFilter); // Initialize data subscription
 
-    return FeedViewModel(
+    return const FeedViewModel(
       timelineRootNotes: [],
       newRootNotes: [],
       timelineRootAndReplyNotes: [],
@@ -54,12 +59,45 @@ class GenericFeedState extends Notifier<FeedViewModel> {
     );
   }
 
-  // Integrates new notes into the timeline
+  // Integrates new notes into the timeline in a single state update
   void integrateNewNotes() {
-    _addRootTimelineEvents(state.newRootNotes);
-    _addRootAndReplyTimelineEvents(state.newRootAndReplyNotes);
+    if (state.newRootNotes.isEmpty && state.newRootAndReplyNotes.isEmpty) {
+      return;
+    }
 
-    state = state.copyWith(newRootNotes: [], newRootAndReplyNotes: []);
+    final addedRoot = <NostrNote>[];
+    for (final note in state.newRootNotes) {
+      if (_timelineRootIds.add(note.id)) {
+        addedRoot.add(note);
+      }
+    }
+
+    final addedAll = <NostrNote>[];
+    for (final note in state.newRootAndReplyNotes) {
+      if (_timelineAllIds.add(note.id)) {
+        addedAll.add(note);
+      }
+    }
+
+    _newRootIds.clear();
+    _newAllIds.clear();
+
+    final nextRoot = addedRoot.isEmpty
+        ? state.timelineRootNotes
+        : ([...state.timelineRootNotes, ...addedRoot]
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+
+    final nextAll = addedAll.isEmpty
+        ? state.timelineRootAndReplyNotes
+        : ([...state.timelineRootAndReplyNotes, ...addedAll]
+            ..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
+
+    state = state.copyWith(
+      timelineRootNotes: nextRoot,
+      timelineRootAndReplyNotes: nextAll,
+      newRootNotes: const [],
+      newRootAndReplyNotes: const [],
+    );
   }
 
   // Sets up a subscription to listen for feed updates
@@ -69,7 +107,7 @@ class GenericFeedState extends Notifier<FeedViewModel> {
 
     if (filter.authors != null && filter.authors!.isNotEmpty) {
       final inboxOutboxP = ref.read(inboxOutboxProvider);
-      await inboxOutboxP.updateCache(filter.authors!, forceRefresh: true);
+      await inboxOutboxP.updateCache(filter.authors!, forceRefresh: false);
       if (!ref.mounted) return;
     }
 
@@ -92,24 +130,36 @@ class GenericFeedState extends Notifier<FeedViewModel> {
         .listen(_processFreshNotes);
   }
 
-  // Processes incoming fresh notes
-  Future<void> _processFreshNotes(List<NostrNote> networkNotes) async {
-    // final parsedRootAndReplyNotes = await NostrParser.parseEvents(networkNotes);
-    // final parsedRootNotes = parsedRootAndReplyNotes
-    //     .where((post) => post.nostrNote.isRoot)
-    //     .toList();
+  // Processes incoming fresh notes in a single state update
+  void _processFreshNotes(List<NostrNote> networkNotes) {
+    if (!ref.mounted) return;
 
-    // if (!ref.mounted) return;
+    final addedRoot = <NostrNote>[];
+    final addedAll = <NostrNote>[];
 
-    // Preload embedded notes
-    // not waiting for fetching everything
-    // final embedService = ref.read(embedCacheServiceProvider);
-    //embedService.preloadFromPosts(parsedRootAndReplyNotes);
+    for (final note in networkNotes) {
+      if (!_timelineAllIds.contains(note.id) && _newAllIds.add(note.id)) {
+        addedAll.add(note);
+      }
+      if (note.isRoot &&
+          !_timelineRootIds.contains(note.id) &&
+          _newRootIds.add(note.id)) {
+        addedRoot.add(note);
+      }
+    }
 
-    final rootNotes = networkNotes.where((note) => note.isRoot).toList();
+    if (addedRoot.isEmpty && addedAll.isEmpty) return;
 
-    _addNewRootEvents(rootNotes); // Add new root events
-    _addNewRootAndReplyEvents(networkNotes); // Add new root and reply events
+    state = state.copyWith(
+      newRootNotes: addedRoot.isEmpty
+          ? state.newRootNotes
+          : ([...state.newRootNotes, ...addedRoot]
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+      newRootAndReplyNotes: addedAll.isEmpty
+          ? state.newRootAndReplyNotes
+          : ([...state.newRootAndReplyNotes, ...addedAll]
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+    );
   }
 
   // Fetches the cutoff time to separate old and new notes
@@ -147,107 +197,98 @@ class GenericFeedState extends Notifier<FeedViewModel> {
     );
   }
 
-  // Processes timeline notes and updates the state
-  Future<void> _processTimelineNotes(List<NostrNote> networkNotes) async {
-    // if (!ref.mounted) return;
+  // Processes timeline notes and updates the state in a single mutation
+  void _processTimelineNotes(List<NostrNote> networkNotes) {
+    if (!ref.mounted) return;
 
-    // final rootNotes = networkNotes.where((note) => note.isRoot).toList();
-    // final rootAndReplyNotes = networkNotes;
+    final addedRoot = <NostrNote>[];
+    final addedAll = <NostrNote>[];
 
-    // final parsedRootNotes = await NostrParser.parseEvents(rootNotes);
+    for (final note in networkNotes) {
+      if (_timelineAllIds.add(note.id)) {
+        addedAll.add(note);
+      }
+      if (note.isRoot && _timelineRootIds.add(note.id)) {
+        addedRoot.add(note);
+      }
+    }
 
-    // final parsedRootAndReplyNotes = await NostrParser.parseEvents(
-    //   rootAndReplyNotes,
-    // );
-    // if (!ref.mounted) return;
+    if (addedRoot.isEmpty && addedAll.isEmpty) return;
 
-    final rootNotes = networkNotes.where((note) => note.isRoot).toList();
-
-    _addRootTimelineEvents(rootNotes); // Add root notes to the timeline
-    _addRootAndReplyTimelineEvents(networkNotes); // Add root and reply notes
+    state = state.copyWith(
+      timelineRootNotes: addedRoot.isEmpty
+          ? state.timelineRootNotes
+          : ([...state.timelineRootNotes, ...addedRoot]
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+      timelineRootAndReplyNotes: addedAll.isEmpty
+          ? state.timelineRootAndReplyNotes
+          : ([...state.timelineRootAndReplyNotes, ...addedAll]
+              ..sort((a, b) => b.createdAt.compareTo(a.createdAt))),
+    );
   }
 
   // Loads more notes for infinite scrolling
   Future<void> loadMore() async {
     if (!ref.mounted) return;
+    if (state.paginationState != FeedPaginationState.idle) return;
 
-    int cutoff = await _getCutoffTime(feedFilter.feedId);
+    state = state.copyWith(paginationState: FeedPaginationState.loading);
 
-    await _saveCutoffTime(feedFilter.feedId);
+    try {
+      int cutoff;
+      if (state.timelineRootAndReplyNotes.isNotEmpty) {
+        cutoff = state.timelineRootAndReplyNotes.last.createdAt - 1;
+      } else {
+        cutoff = await _getCutoffTime(feedFilter.feedId);
+        if (!ref.mounted) return;
+        unawaited(_saveCutoffTime(feedFilter.feedId));
+      }
 
-    if (state.timelineRootAndReplyNotes.isNotEmpty) {
-      cutoff = state.timelineRootAndReplyNotes.last.createdAt - 1;
-    }
+      final rootNotesBeforeCount = state.timelineRootNotes.length;
+      final allNotesBeforeCount = state.timelineRootAndReplyNotes.length;
+      var receivedAny = false;
 
-    final rootNotesBeforeCount = state.timelineRootNotes.length;
-
-    final networkNotesStream = _fetchNetworkNotes(
-      feedFilter,
-      cutoff,
-      limit: 10,
-    );
-
-    await _timelineSubscription?.cancel();
-    _timelineSubscription = networkNotesStream
-        .bufferTime(const Duration(milliseconds: 100))
-        .where((events) => events.isNotEmpty)
-        .listen(_processTimelineNotes);
-
-    final networkNotes = await networkNotesStream.toList();
-
-    if (!ref.mounted) return;
-
-    if (networkNotes.isEmpty) {
-      state = state.copyWith(endOfRootNotes: true);
-      return;
-    }
-
-    final rootNotesAfterCount = state.timelineRootNotes.length;
-
-    if (rootNotesAfterCount == rootNotesBeforeCount) {
-      state = state.copyWith(endOfRootNotes: true);
-    }
-  }
-
-  // Helper to add root timeline events to the state
-  void _addRootTimelineEvents(List<NostrNote> events) {
-    events = events.where((event) {
-      return !state.timelineRootNotes.any((element) => element.id == event.id);
-    }).toList();
-
-    state = state.copyWith(
-      timelineRootNotes: [...state.timelineRootNotes, ...events]
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-    );
-  }
-
-  // Helper to add new root events
-  void _addNewRootEvents(List<NostrNote> events) {
-    state = state.copyWith(
-      newRootNotes: [...state.newRootNotes, ...events]
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-    );
-  }
-
-  // Helper to add root and reply timeline events
-  void _addRootAndReplyTimelineEvents(List<NostrNote> events) {
-    events = events.where((event) {
-      return !state.timelineRootAndReplyNotes.any(
-        (element) => element.id == event.id,
+      final networkNotesStream = _fetchNetworkNotes(
+        feedFilter,
+        cutoff,
+        limit: 10,
       );
-    }).toList();
 
-    state = state.copyWith(
-      timelineRootAndReplyNotes: [...state.timelineRootAndReplyNotes, ...events]
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-    );
-  }
+      final completer = Completer<void>();
+      await _timelineSubscription?.cancel();
+      _timelineSubscription = networkNotesStream
+          .bufferTime(const Duration(milliseconds: 100))
+          .where((events) => events.isNotEmpty)
+          .listen(
+            (events) {
+              receivedAny = true;
+              _processTimelineNotes(events);
+            },
+            onError: (_) {
+              if (!completer.isCompleted) completer.complete();
+            },
+            onDone: () {
+              if (!completer.isCompleted) completer.complete();
+            },
+          );
 
-  // Helper to add new root and reply events
-  void _addNewRootAndReplyEvents(List<NostrNote> events) {
-    state = state.copyWith(
-      newRootAndReplyNotes: [...state.newRootAndReplyNotes, ...events]
-        ..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-    );
+      await completer.future;
+      if (!ref.mounted) return;
+
+      final noNewNotes = !receivedAny ||
+          (feedFilter.showRootNotesOnly
+              ? state.timelineRootNotes.length == rootNotesBeforeCount
+              : state.timelineRootAndReplyNotes.length == allNotesBeforeCount);
+
+      state = state.copyWith(
+        paginationState: noNewNotes
+            ? FeedPaginationState.endOfFeed
+            : FeedPaginationState.idle,
+      );
+    } catch (_) {
+      if (ref.mounted) {
+        state = state.copyWith(paginationState: FeedPaginationState.idle);
+      }
+    }
   }
 }

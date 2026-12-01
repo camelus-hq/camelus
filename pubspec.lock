@@ -1235,7 +1235,7 @@ packages:
     description:
       path: "packages/objectbox"
       ref: "refactor/extract-ndk-core"
-      resolved-ref: "36fb767c463dbbc3b7d8f54066820bf4d36fcee3"
+      resolved-ref: "824051ccd8e62a687d13c6c1a83596c77cf1bf06"
       url: "https://github.com/relaystr/ndk.git"
     source: git
     version: "0.3.1-dev.1"

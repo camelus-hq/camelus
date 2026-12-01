@@ -1,24 +1,29 @@
 import 'nostr_note.dart';
 
+enum FeedPaginationState {
+  idle,
+  loading,
+  endOfFeed,
+}
+
 class FeedViewModel {
-  List<NostrNote> timelineRootNotes;
-  List<NostrNote> newRootNotes;
+  final List<NostrNote> timelineRootNotes;
+  final List<NostrNote> newRootNotes;
 
-  /// if true then no more root notes are available
-  bool endOfRootNotes;
+  final List<NostrNote> timelineRootAndReplyNotes;
+  final List<NostrNote> newRootAndReplyNotes;
 
-  List<NostrNote> timelineRootAndReplyNotes;
-  List<NostrNote> newRootAndReplyNotes;
+  final FeedPaginationState paginationState;
 
-  bool endOfRootAndReplyNotes;
+  bool get endOfRootNotes => paginationState == FeedPaginationState.endOfFeed;
+  bool get isLoadingMore => paginationState == FeedPaginationState.loading;
 
-  FeedViewModel({
+  const FeedViewModel({
     required this.timelineRootNotes,
     required this.newRootNotes,
     required this.timelineRootAndReplyNotes,
     required this.newRootAndReplyNotes,
-    this.endOfRootNotes = false,
-    this.endOfRootAndReplyNotes = false,
+    this.paginationState = FeedPaginationState.idle,
   });
 
   FeedViewModel copyWith({
@@ -26,18 +31,15 @@ class FeedViewModel {
     List<NostrNote>? newRootNotes,
     List<NostrNote>? timelineRootAndReplyNotes,
     List<NostrNote>? newRootAndReplyNotes,
-    bool? endOfRootNotes,
-    bool? endOfRootAndReplyNotes,
+    FeedPaginationState? paginationState,
   }) {
     return FeedViewModel(
       timelineRootNotes: timelineRootNotes ?? this.timelineRootNotes,
       newRootNotes: newRootNotes ?? this.newRootNotes,
-      endOfRootNotes: endOfRootNotes ?? this.endOfRootNotes,
       timelineRootAndReplyNotes:
           timelineRootAndReplyNotes ?? this.timelineRootAndReplyNotes,
       newRootAndReplyNotes: newRootAndReplyNotes ?? this.newRootAndReplyNotes,
-      endOfRootAndReplyNotes:
-          endOfRootAndReplyNotes ?? this.endOfRootAndReplyNotes,
+      paginationState: paginationState ?? this.paginationState,
     );
   }
 }

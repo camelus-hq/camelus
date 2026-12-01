@@ -8,22 +8,25 @@ import '../../../../helpers/wallet_number_formatting.dart';
 import 'wallet_transaction_detail_state_provider.dart';
 
 class WalletTransactionDetailPage extends ConsumerWidget {
-  final ndk_entities.WalletTransaction transaction;
+  final Object transaction;
 
   const WalletTransactionDetailPage({super.key, required this.transaction});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final ndk_entities.WalletTransaction walletTransaction =
+        transaction as ndk_entities.WalletTransaction;
+
     final detailState = ref.watch(walletTransactionDetailProvider);
     final detailNotifier = ref.read(walletTransactionDetailProvider.notifier);
 
-    final cashu = transaction is ndk_entities.CashuWalletTransaction
-        ? transaction as ndk_entities.CashuWalletTransaction
+    final cashu = walletTransaction is ndk_entities.CashuWalletTransaction
+        ? walletTransaction
         : null;
 
     // Use updated transaction if available, otherwise use the original
     final currentCashu = detailState.updatedTransaction ?? cashu;
-    final currentTx = currentCashu ?? transaction;
+    final currentTx = currentCashu ?? walletTransaction;
 
     final isIncoming = currentTx.changeAmount > 0;
     final formattedAmount = WalletNumberFormatting.formatAmount(
@@ -182,9 +185,8 @@ class WalletTransactionDetailPage extends ConsumerWidget {
                     children: [
                       _DetailRow(
                         label: 'Date',
-                        value: DateFormat(
-                          'MMM d, yyyy • HH:mm',
-                        ).format(dateTime),
+                        value: DateFormat('MMM d, yyyy • HH:mm')
+                            .format(dateTime),
                       ),
                       _DetailRow(
                         label: 'Transaction ID',
@@ -258,9 +260,9 @@ class WalletTransactionDetailPage extends ConsumerWidget {
                                   Icon(
                                     Icons.copy,
                                     size: 16,
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                                   ),
                                 ],
                               ),
@@ -402,9 +404,8 @@ class _DetailCard extends StatelessWidget {
           children: [
             Text(
               title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(context).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             ...children,
@@ -435,9 +436,8 @@ class _DetailRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.labelSmall
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
         const SizedBox(height: 4),
         Row(

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ndk_core/shared/nips/nip19/nip19.dart';
+import 'package:camelus/helpers/nip19.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -255,9 +255,9 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                               Text(
                                 'Edit',
                                 style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.inverseSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .inverseSurface,
                                 ),
                               ),
                             ],
@@ -276,9 +276,9 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                               Text(
                                 'Delete',
                                 style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.inverseSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .inverseSurface,
                                 ),
                               ),
                             ],
@@ -307,9 +307,8 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                               height: 60,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.primary.withValues(alpha: 0.2),
+                                color: Theme.of(context).colorScheme.primary
+                                    .withValues(alpha: 0.2),
                               ),
                               child: myStarterSet.image != null
                                   ? ClipRRect(
@@ -323,9 +322,9 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                                     )
                                   : Icon(
                                       PhosphorIcons.users,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
                                       size: 30,
                                     ),
                             ),
@@ -337,9 +336,9 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                                   Text(
                                     myStarterSet.title ?? widget.name,
                                     style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
                                       fontSize: 24,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -349,9 +348,9 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                                   Text(
                                     'Starter pack by ${isOwnStarterPack ? 'you' : ref.watch(metadataStateProvider(widget.pubkey)).userMetadata?.name ?? Helpers.shortHr(widget.pubkey)}',
                                     style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.inverseSurface,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .inverseSurface,
                                       fontSize: 14,
                                     ),
                                   ),
@@ -366,9 +365,9 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                           Text(
                             myStarterSet.description!,
                             style: TextStyle(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.inverseSurface,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .inverseSurface,
                               fontSize: 14,
                             ),
                           ),
@@ -387,9 +386,9 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                     indicatorColor: Theme.of(context).colorScheme.primary,
                     indicatorWeight: 3,
                     labelColor: Theme.of(context).colorScheme.onSurface,
-                    unselectedLabelColor: Theme.of(
-                      context,
-                    ).colorScheme.inverseSurface,
+                    unselectedLabelColor: Theme.of(context)
+                        .colorScheme
+                        .inverseSurface,
                     labelStyle: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
@@ -421,9 +420,9 @@ class _StarterPackPageState extends ConsumerState<StarterPackPage> {
                                 '${myStarterSet.elements.length}',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.inverseSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .inverseSurface,
                                 ),
                               ),
                             ),

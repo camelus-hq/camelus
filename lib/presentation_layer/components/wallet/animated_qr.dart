@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:ndk/entities.dart';
-import 'package:ndk_flutter/ndk_flutter.dart';
 import 'package:ur/cashu_token_ur_encoder.dart';
 import 'package:ur/ur_encoder.dart';
 
+import '../../atoms/qr_code_view.dart';
 import '../../routes/wallet/wallet_providers/qr_settings_provider.dart';
 
 class AnimatedQr extends ConsumerStatefulWidget {
@@ -141,10 +141,7 @@ class _AnimatedQrState extends ConsumerState<AnimatedQr> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: QrCodeView(
-            data: qrData,
-            backgroundColor: Colors.white,
-          ),
+          child: QrCodeView(data: qrData, backgroundColor: Colors.white),
         ),
         const SizedBox(height: 8),
         Row(

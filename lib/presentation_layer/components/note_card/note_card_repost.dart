@@ -6,11 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../data_layer/models/nostr_note_model.dart';
 import '../../../domain_layer/entities/nostr_note.dart';
 import '../../../helpers/helpers.dart';
 import '../../providers/metadata_state_provider.dart';
-import '../../providers/ndk_provider.dart';
+import '../../providers/note_cache_provider.dart';
 import '../../providers/parsed_note_cache_provider.dart';
 import '../../routing/route_paths.dart';
 import 'note_card_container.dart';
@@ -21,10 +20,10 @@ final _repostedNoteProvider = Provider.family<NostrNote?, String>((
   content,
 ) {
   try {
-    final noteModel = NostrNoteModel.fromJson(jsonDecode(content));
-    ref.read(ndkProvider).config.cache.saveEvent(noteModel.toNDKEvent());
+    final note = NostrNote.fromJson(jsonDecode(content));
+    ref.read(noteCacheProvider).cacheNote(note);
 
-    return noteModel;
+    return note;
   } catch (_) {
     return null;
   }
@@ -62,9 +61,8 @@ class _RepostHeader extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(
-      metadataStateProvider(
-        repostEvent.pubkey,
-      ).select((s) => s.userMetadata?.name),
+      metadataStateProvider(repostEvent.pubkey)
+          .select((s) => s.userMetadata?.name),
     );
 
     return Padding(

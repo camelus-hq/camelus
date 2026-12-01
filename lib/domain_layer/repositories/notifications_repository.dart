@@ -1,5 +1,5 @@
-import '../../lifecycle/notifications/notification_types.dart';
 import '../entities/nostr_note.dart';
+import '../entities/notification_type_local.dart';
 
 abstract class NotificationsRepository {
   Future<bool> registerDevice({

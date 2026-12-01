@@ -1,4 +1,4 @@
-import 'package:ndk/entities.dart' as ndk_entities;
+import 'read_write_marker.dart';
 
 List<String> camelusBootstrapRelays = [
   "wss://nos.lol",
@@ -8,13 +8,13 @@ List<String> camelusBootstrapRelays = [
   "wss://relay.camelus.app",
 ];
 
-final Map<String, ndk_entities.ReadWriteMarker> defaultAccountCreationRelays = {
+final Map<String, ReadWriteMarker> defaultAccountCreationRelays = {
   // read
-  "wss://nostr.wine": ndk_entities.ReadWriteMarker.readOnly,
-  "wss://relay.mostr.pub": ndk_entities.ReadWriteMarker.readOnly,
-  "wss://pyramid.fiatjaf.com": ndk_entities.ReadWriteMarker.readOnly,
+  "wss://nostr.wine": ReadWriteMarker.readOnly,
+  "wss://relay.mostr.pub": ReadWriteMarker.readOnly,
+  "wss://pyramid.fiatjaf.com": ReadWriteMarker.readOnly,
   // read write
-  "wss://relay.damus.io": ndk_entities.ReadWriteMarker.readWrite,
-  "wss://nos.lol": ndk_entities.ReadWriteMarker.readWrite,
-  "wss://relay.snort.social": ndk_entities.ReadWriteMarker.readWrite,
+  "wss://relay.damus.io": ReadWriteMarker.readWrite,
+  "wss://nos.lol": ReadWriteMarker.readWrite,
+  "wss://relay.snort.social": ReadWriteMarker.readWrite,
 };

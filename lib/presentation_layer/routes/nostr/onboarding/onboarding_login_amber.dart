@@ -3,7 +3,6 @@ import 'package:camelus/presentation_layer/components/responsive_center.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ndk_flutter/ndk_flutter.dart';
 
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -11,10 +10,9 @@ import 'package:url_launcher/url_launcher_string.dart';
 
 import '../../../../config/amber_url.dart';
 import '../../../../domain_layer/entities/stored_account.dart';
-import '../../../../domain_layer/usecases/app_auth.dart';
+import '../../../providers/app_auth_provider.dart';
 import '../../../atoms/long_button.dart';
 import '../../../providers/messaging/dm_conversations_provider.dart';
-import '../../../providers/ndk_provider.dart';
 import '../../../providers/signer_provider.dart';
 
 class OnboardingLoginAmberPage extends ConsumerStatefulWidget {
@@ -28,7 +26,6 @@ class OnboardingLoginAmberPage extends ConsumerStatefulWidget {
 
 class _OnboardingLoginAmberPageState
     extends ConsumerState<OnboardingLoginAmberPage> {
-  final amber = Nip55Signer();
   bool _amberInstalled = false;
 
   bool _termsAndConditions = false;
@@ -36,7 +33,7 @@ class _OnboardingLoginAmberPageState
   bool _amberLoading = false;
 
   void _checkAmberInstalled() async {
-    final installed = await amber.isAppInstalled();
+    final installed = await ref.read(appAuthProvider).isAmberInstalled();
     setState(() {
       _amberInstalled = installed;
     });
@@ -65,21 +62,25 @@ class _OnboardingLoginAmberPageState
       _amberLoading = true;
     });
 
-    final amberSigner = await AppAuth.amberRegister();
+    final amberPubkey = await ref.read(appAuthProvider).amberRegister();
 
     // create stored account
     final storedAccount = LocalStorageAccount(
       loginType: LoginType.amber,
-      pubkey: amberSigner.publicKey,
+      pubkey: amberPubkey,
     );
 
-    await AppAuth.addStoredAccount(account: storedAccount, setActive: true);
-    final startupData = await AppAuth.getStartupAccountData();
-    await AppAuth.loginWithStoredAccount(
-      startupAccountData: startupData,
-      signerNoti: ref.read(signerProvider.notifier),
-      ndk: ref.read(ndkProvider),
-    );
+    await ref
+        .read(appAuthProvider)
+        .addStoredAccount(account: storedAccount, setActive: true);
+    final startupData = await ref.read(appAuthProvider).getStartupAccountData();
+    await ref
+        .read(appAuthProvider)
+        .loginWithStoredAccount(
+          startupAccountData: startupData,
+          onSignerChanged: (signer) =>
+              ref.read(signerProvider.notifier).setSigner(signer),
+        );
 
     // Start DM subscription
     ref.read(dmConversationsProvider);

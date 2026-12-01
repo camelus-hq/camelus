@@ -5,8 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain_layer/usecases/notifications.dart';
-
+import 'notification_payload_router.dart';
 import 'process_fcm_msg.dart';
 
 /// checks if launched through a notification
@@ -21,7 +20,7 @@ Future<void> checkForPendingNotifications() async {
       // App was launched from a notification
       final payload = launchDetails.notificationResponse?.payload;
       if (payload != null && payload.isNotEmpty) {
-        Notifications.processNotificationPayload(payload);
+        processNotificationPayload(payload);
       }
     }
   } catch (e) {

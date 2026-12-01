@@ -4,8 +4,8 @@ import 'package:ndk/entities.dart';
 import 'package:ndk/ndk.dart' as ndk;
 
 import '../../../domain_layer/entities/nostr_note.dart';
+import '../../../domain_layer/entities/notification_type_local.dart';
 import '../../../domain_layer/repositories/notifications_repository.dart';
-import '../../../lifecycle/notifications/notification_types.dart';
 import '../../data_sources/http_request_data_source.dart';
 import '../../data_sources/notification_data_source.dart';
 import '../../data_sources/serverpod_data_source.dart';
@@ -116,8 +116,8 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
         type.channelName,
         channelDescription: type.channelDescription,
 
-        importance: type.importance,
-        priority: type.priority,
+        importance: _importanceOf(type),
+        priority: _priorityOf(type),
         showWhen: true,
         icon: 'ic_notification',
 
@@ -218,3 +218,14 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
     );
   }
 }
+
+Importance _importanceOf(NotificationTypeLocal type) =>
+    Importance.values.firstWhere(
+      (value) => value.value == type.importanceValue,
+      orElse: () => Importance.defaultImportance,
+    );
+
+Priority _priorityOf(NotificationTypeLocal type) => Priority.values.firstWhere(
+  (value) => value.value == type.priorityValue,
+  orElse: () => Priority.defaultPriority,
+);

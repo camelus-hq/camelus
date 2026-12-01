@@ -7,10 +7,9 @@ import 'package:ndk_objectbox/ndk_objectbox.dart';
 import 'package:riverpod/riverpod.dart';
 
 import '../../config/db_paths.dart';
-import '../../domain_layer/usecases/app_auth.dart';
+import '../../presentation_layer/providers/app_auth_provider.dart';
 import '../../firebase_options.dart';
 import '../../presentation_layer/providers/db_ndk_provider.dart';
-import '../../presentation_layer/providers/ndk_provider.dart';
 import '../../presentation_layer/providers/signer_provider.dart';
 import 'process_fcm_msg.dart';
 
@@ -84,11 +83,15 @@ Future<ProviderContainer> _setupProviderBackgroundThread() async {
   final CacheManager cacheManager = dbCacheManager;
 
   providerContainer.read(dbNdkProvider.notifier).setDB(cacheManager);
-  final startupAcc = await AppAuth.getStartupAccountData();
-  final _ = await AppAuth.loginWithStoredAccount(
-    startupAccountData: startupAcc,
-    signerNoti: providerContainer.read(signerProvider.notifier),
-    ndk: providerContainer.read(ndkProviderLight),
-  );
+  final startupAcc = await providerContainer
+      .read(appAuthProvider)
+      .getStartupAccountData();
+  final _ = await providerContainer
+      .read(appAuthProvider)
+      .loginWithStoredAccount(
+        startupAccountData: startupAcc,
+        onSignerChanged: (signer) =>
+            providerContainer.read(signerProvider.notifier).setSigner(signer),
+      );
   return providerContainer;
 }

@@ -1489,7 +1489,7 @@ packages:
     source: hosted
     version: "1.0.0"
   qr:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: qr
       sha256: f9461594b257c2ec882159fb8100db28408f6aacdba5b21f109708bce2e482b6

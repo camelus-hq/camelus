@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class TreeNode<T> {
   final T value;
   TreeNode<T>? parent;
@@ -35,7 +33,7 @@ class TreeNode<T> {
   }
 
   void printTree([String prefix = '']) {
-    if (kDebugMode) {
+    if (!const bool.fromEnvironment('dart.vm.product')) {
       print('$prefix${value.toString()}');
     }
     for (var i = 0; i < _children.length; i++) {

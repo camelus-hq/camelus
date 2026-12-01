@@ -10,8 +10,8 @@ import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../domain_layer/entities/mem_file.dart';
 import '../../../../domain_layer/entities/onboarding_user_info.dart';
-import '../../../../domain_layer/usecases/remove_image_metadata.dart';
 import '../../../atoms/crop_avatar.dart';
+import '../../../providers/image_file_provider.dart';
 import '../../../atoms/long_button.dart';
 import '../../../components/responsive_center.dart';
 
@@ -41,7 +41,7 @@ class _OnboardingProfileState extends ConsumerState<OnboardingProfile> {
     if (result != null) {
       File file = File(result.path!);
       try {
-        final myImage = await RemoveImageMetadata.fileToMemFile(file);
+        final myImage = await ref.read(imageFileProvider).readImageFile(file);
 
         return myImage;
       } catch (e) {

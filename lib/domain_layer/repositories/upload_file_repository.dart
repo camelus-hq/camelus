@@ -1,14 +1,12 @@
-import 'dart:io';
-import 'package:ndk/entities.dart' as ndk_entities;
-
+import '../entities/blob_upload.dart';
 import '../entities/mem_file.dart';
 
 abstract class FileUploadRepository {
-  Future<List<ndk_entities.BlobUploadResult>> uploadFilePath(File file);
-  Future<List<ndk_entities.BlobUploadResult>> uploadMemFile(MemFile file);
-  Future<List<ndk_entities.RelayBroadcastResponse>> setFileUploadServers(
+  Future<List<BlobUploadResult>> uploadMemFile(MemFile file);
+  Future<List<RelayBroadcastResponse>> setFileUploadServers(
     List<String> servers,
   );
   Future<List<String>?> getFileUploadServers(List<String> pubkeys);
   Future<bool> isFileUploadServerOnline(String url);
+  Future<String> checkUrl(String url);
 }

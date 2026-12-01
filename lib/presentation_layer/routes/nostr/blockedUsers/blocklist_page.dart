@@ -2,7 +2,7 @@ import 'package:camelus/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:ndk/ndk.dart';
+import 'package:camelus/helpers/nip19.dart';
 import 'package:timeago/timeago.dart' as timeago;
 
 import '../../../providers/metadata_state_provider.dart';

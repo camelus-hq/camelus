@@ -1,4 +1,4 @@
-import 'package:ndk_core/shared/nips/nip19/nip19.dart';
+import 'package:camelus/helpers/nip19.dart';
 
 class RoutePaths {
   static String profileIdentifier({required String pubkey, String? nip05}) {

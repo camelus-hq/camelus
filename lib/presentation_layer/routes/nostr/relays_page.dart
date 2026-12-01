@@ -1,9 +1,9 @@
+import 'package:camelus/domain_layer/entities/relay_status.dart';
 import 'package:camelus/l10n/app_localizations.dart';
-import 'package:camelus/presentation_layer/providers/ndk_provider.dart';
+import 'package:camelus/presentation_layer/providers/relay_status_provider.dart';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ndk/entities.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher_string.dart';
 
@@ -22,8 +22,6 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
 
   @override
   Widget build(BuildContext context) {
-    final ndk = ref.watch(ndkProvider);
-
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -33,8 +31,8 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
         title: Text(AppLocalizations.of(context)!.relays),
       ),
       body: SafeArea(
-        child: StreamBuilder<List<RelayConnectivity>>(
-          stream: ndk.connectivity.relayConnectivityChanges,
+        child: StreamBuilder<List<RelayConnectivityInfo>>(
+          stream: ref.watch(relayConnectivityStreamProvider),
           builder: (context, snapshot) {
             if (snapshot.hasData && snapshot.data != null) {
               final relays = snapshot.data!;
@@ -45,8 +43,8 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                   final relay = relays[index];
                   final url = relay.url;
 
-                  return FutureBuilder<RelayInfo?>(
-                    future: ndk.connectivity.getRelayInfo(url),
+                  return FutureBuilder<RelayMetadata?>(
+                    future: ref.watch(relayMetadataProvider(url).future),
                     builder: (context, infoSnapshot) {
                       final relayInfo = infoSnapshot.data;
                       final icon = relayInfo?.icon;
@@ -78,7 +76,7 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                             8.0,
                                           ),
                                           child: Image.network(
-                                            icon!,
+                                            icon,
                                             width: 50,
                                             height: 50,
                                             fit: BoxFit.cover,
@@ -104,9 +102,9 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                           width: 50,
                                           height: 50,
                                           decoration: BoxDecoration(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.inverseSurface,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .inverseSurface,
                                             borderRadius: BorderRadius.circular(
                                               8.0,
                                             ),
@@ -140,9 +138,9 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                           url,
                                           style: TextStyle(
                                             fontSize: 14,
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.inverseSurface,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .inverseSurface,
                                           ),
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
@@ -156,8 +154,7 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                         : PhosphorIcons.plugs,
                                     color: relay.isConnected
                                         ? Theme.of(context).colorScheme.primary
-                                        : Colors
-                                              .orangeAccent, //! hard coded color
+                                        : Colors.orangeAccent, //! hard coded color
                                     size: 28,
                                   ),
                                 ],
@@ -172,26 +169,23 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                   _StatItem(
                                     context: context,
                                     icon: PhosphorIcons.arrowDown,
-                                    label: AppLocalizations.of(
-                                      context,
-                                    )!.eventsRead,
-                                    value: relay.stats.eventsRead.toString(),
+                                    label: AppLocalizations.of(context)!
+                                        .eventsRead,
+                                    value: relay.eventsRead,
                                   ),
                                   _StatItem(
                                     context: context,
                                     icon: PhosphorIcons.arrowUp,
-                                    label: AppLocalizations.of(
-                                      context,
-                                    )!.eventsWritten,
-                                    value: relay.stats.eventsWritten.toString(),
+                                    label: AppLocalizations.of(context)!
+                                        .eventsWritten,
+                                    value: relay.eventsWritten,
                                   ),
                                   _StatItem(
                                     context: context,
                                     icon: PhosphorIcons.lighthouse,
-                                    label: AppLocalizations.of(
-                                      context,
-                                    )!.connectionSource,
-                                    value: relay.relay.connectionSource.name,
+                                    label: AppLocalizations.of(context)!
+                                        .connectionSource,
+                                    value: relay.connectionSource,
                                   ),
                                 ],
                               ),
@@ -204,9 +198,9 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                     description!,
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.inverseSurface,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .inverseSurface,
                                     ),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -220,9 +214,9 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                     "contact: ${contact!}",
                                     style: TextStyle(
                                       fontSize: 14,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.inverseSurface,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .inverseSurface,
                                     ),
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
@@ -255,14 +249,13 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                                 .shrinkWrap,
                                           ),
                                           child: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.privacyPolicy,
+                                            AppLocalizations.of(context)!
+                                                .privacyPolicy,
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.primary,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
                                             ),
                                           ),
                                         ),
@@ -299,14 +292,13 @@ class _RelaysPageState extends ConsumerState<RelaysPage> {
                                                 .shrinkWrap,
                                           ),
                                           child: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.termsOfService,
+                                            AppLocalizations.of(context)!
+                                                .termsOfService,
                                             style: TextStyle(
                                               fontSize: 12,
-                                              color: Theme.of(
-                                                context,
-                                              ).colorScheme.primary,
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .primary,
                                             ),
                                           ),
                                         ),

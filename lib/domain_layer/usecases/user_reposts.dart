@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:camelus/config/default_relays.dart';
-import 'package:camelus/data_layer/models/nostr_note_model.dart';
 
 import '../entities/nostr_note.dart';
 import '../entities/nostr_tag.dart';
@@ -63,19 +62,9 @@ class UserReposts {
         ? recivedOnRelays.first
         : defaultAccountCreationRelays.keys.last;
 
-    final postToRepostModel = NostrNoteModel(
-      id: postToRepost.id,
-      pubkey: postToRepost.pubkey,
-      createdAt: postToRepost.createdAt,
-      kind: postToRepost.kind,
-      content: postToRepost.content,
-      sig: postToRepost.sig,
-      tags: postToRepost.tags,
-    );
-
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final myRepost = NostrNote(
-      content: jsonEncode(postToRepostModel.toJson()),
+      content: jsonEncode(postToRepost.toJson()),
       pubkey: selfPubkey!,
       createdAt: now,
       kind: 6,

@@ -1,11 +1,7 @@
-import 'dart:async';
-
-import 'package:camelus/presentation_layer/providers/ndk_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ndk/ndk.dart';
 
-import '../../../../data_layer/models/nostr_lists_model.dart';
 import '../../../../domain_layer/entities/nostr_list.dart';
+import '../../../providers/nostr_list_provider.dart';
 
 class TrendingStarterPackState {
   final bool isLoading;
@@ -30,31 +26,15 @@ class TrendingStarterPackState {
 class TrendingStarterPackNotifier extends Notifier<TrendingStarterPackState> {
   @override
   TrendingStarterPackState build() {
-    ndk = ref.watch(ndkProvider);
     _loadData();
     return TrendingStarterPackState(isLoading: true, starterPacks: []);
   }
 
-  late final Ndk ndk;
-
-  void _loadData() async {
-    final ndkResp = ndk.requests.query(
-      filter: Filter(limit: 3, kinds: [NostrList.starterPack]),
-    );
-
-    List<NostrSet> myPacks = [];
-    final StreamSubscription<Nip01Event> subscription = ndkResp.stream.listen((
-      event,
-    ) async {
-      final ndkSet = await Nip51Set.fromEvent(event, null);
-      if (ndkSet == null) return;
-      final rcvPack = NostrSetModel.fromNDK(ndkSet);
-      myPacks.add(rcvPack);
-      state = state.copyWith(isLoading: false, starterPacks: myPacks);
-    });
-
-    await ndkResp.future;
-    subscription.cancel();
+  Future<void> _loadData() async {
+    final packs = await ref
+        .read(nostrListProvider)
+        .getTrendingStarterPacks(limit: 3);
+    state = state.copyWith(isLoading: false, starterPacks: packs);
   }
 }
 

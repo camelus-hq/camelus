@@ -5,14 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ndk/ndk.dart' as ndk_entities;
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../domain_layer/entities/contact_list.dart';
 import '../../../../domain_layer/entities/feed_filter.dart';
 import '../../../../domain_layer/entities/user_metadata.dart';
-import '../../../../domain_layer/usecases/app_auth.dart';
 import '../../../../helpers/helpers.dart';
 import '../../../atoms/trust_rank_atom.dart';
 import '../../../providers/trusted_assertions_provider.dart';
@@ -22,6 +20,7 @@ import '../../../atoms/follow_button.dart';
 import '../../../atoms/long_button.dart';
 import '../../../atoms/my_profile_picture.dart';
 import '../../../atoms/nip_05_text.dart';
+import '../../../components/auth/login_prompt.dart';
 import '../../../components/generic_feed.dart';
 import '../../../components/starter_packs/starter_packs_list.dart';
 import '../../../providers/following_contact_state_provider.dart';
@@ -126,9 +125,9 @@ class ProfilePage2 extends ConsumerWidget {
                         Tab(text: AppLocalizations.of(context)!.starterPacks),
                       ],
                       labelColor: Theme.of(context).colorScheme.onSurface,
-                      unselectedLabelColor: Theme.of(
-                        context,
-                      ).colorScheme.onSurfaceVariant,
+                      unselectedLabelColor: Theme.of(context)
+                          .colorScheme
+                          .onSurfaceVariant,
                       indicatorColor: Theme.of(context).colorScheme.primary,
                     ),
                   ),
@@ -192,14 +191,7 @@ class _BuildProfileHeader extends ConsumerWidget {
 
     final metricsAsync = ref.watch(
       userMetricsProvider(
-        UserMetricsParams(
-          pubkey: userMetadata.pubkey,
-          metrics: {
-            ndk_entities.Nip85Metric.rank,
-            ndk_entities.Nip85Metric.postCount,
-            ndk_entities.Nip85Metric.followers,
-          },
-        ),
+        UserMetricsParams.profile(pubkey: userMetadata.pubkey),
       ),
     );
 
@@ -280,15 +272,15 @@ class _BuildProfileHeader extends ConsumerWidget {
                                 }
                               },
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Theme.of(
-                                  context,
-                                ).colorScheme.surface,
+                                backgroundColor: Theme.of(context)
+                                    .colorScheme
+                                    .surface,
                                 padding: const EdgeInsets.all(0),
                                 shape: CircleBorder(
                                   side: BorderSide(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface,
                                     width: 1,
                                   ),
                                 ),
@@ -463,7 +455,7 @@ class _FollowButtonState extends ConsumerState<_FollowButton> {
       return followButton(
         isFollowing: false,
         onPressed: () {
-          AppAuth.showLoginPrompt(context);
+          showLoginPrompt(context);
         },
       );
     }
@@ -508,7 +500,7 @@ class _DmButton extends ConsumerWidget {
       child: ElevatedButton(
         onPressed: () {
           if (!canSign) {
-            AppAuth.showLoginPrompt(context);
+            showLoginPrompt(context);
             return;
           }
           context.push('/messages/$pubkey');

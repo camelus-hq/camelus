@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ndk_core/shared/nips/nip19/nip19.dart';
+import 'package:camelus/helpers/nip19.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../domain_layer/entities/list_identifier.dart';
@@ -136,9 +136,8 @@ class _EditListContentState extends ConsumerState<EditListContent> {
                   child: longButton(
                     name: data.selectedItems.isEmpty
                         ? AppLocalizations.of(context)!.addUsersToContinue
-                        : AppLocalizations.of(
-                            context,
-                          )!.continueWithPeople(data.selectedItems.length),
+                        : AppLocalizations.of(context)!
+                              .continueWithPeople(data.selectedItems.length),
                     inverted: true,
                     disabled: data.selectedItems.isEmpty,
                     onPressed: widget.onNext,

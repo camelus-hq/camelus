@@ -1,8 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../lifecycle/connectivity/connectivity.dart';
-import '../../presentation_layer/providers/ndk_provider.dart'; // Import your NDK provider
+import 'ndk_provider.dart';
 
 final appLifecycleProvider = Provider<AppLifecycleNotifier>((ref) {
   // Pass the ref to the notifier
@@ -37,9 +36,8 @@ class AppLifecycleNotifier with WidgetsBindingObserver {
 
     switch (state) {
       case AppLifecycleState.resumed:
-        final ndkInstance = _ref.read(ndkProvider);
         // faster reconnects
-        ndkTryReconnect(ndkInstance);
+        _ref.read(ndkProvider).connectivity.tryReconnect();
         break;
       case AppLifecycleState.inactive:
         break;

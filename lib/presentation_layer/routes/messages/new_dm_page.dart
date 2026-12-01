@@ -2,7 +2,7 @@ import 'package:camelus/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ndk_core/shared/nips/nip19/nip19.dart';
+import 'package:camelus/helpers/nip19.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../components/person_card.dart';
@@ -139,9 +139,8 @@ class _NewDmPageState extends ConsumerState<NewDmPage> {
       return Center(
         child: Text(
           l10n.enterAtLeast2Characters,
-          style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodyLarge
+              ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
         ),
       );
     }

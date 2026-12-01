@@ -1,4 +1,4 @@
-import 'package:camelus/domain_layer/usecases/app_auth.dart';
+import 'package:camelus/presentation_layer/providers/app_auth_provider.dart';
 import 'package:camelus/l10n/app_localizations.dart';
 import 'package:camelus/presentation_layer/providers/ndk_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,7 +20,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   }
 
   void _logout() async {
-    await AppAuth.clearAllAccounts();
+    await ref.read(appAuthProvider).clearAllAccounts();
 
     ref.read(ndkProvider).accounts.logout();
 

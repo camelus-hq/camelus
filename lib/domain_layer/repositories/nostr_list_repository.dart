@@ -6,6 +6,8 @@ abstract class NostrListRepository {
     required int kind,
   });
 
+  Future<List<NostrSet>> getTrendingStarterPacks({required int limit});
+
   Future<NostrSet> broadcastStarterPack({required NostrSet starterPack});
 
   Future deleteStarterPack({required String name});

@@ -3,15 +3,13 @@ import 'package:camelus/presentation_layer/components/responsive_center.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ndk_flutter/ndk_flutter.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../domain_layer/entities/stored_account.dart';
-import '../../../../domain_layer/usecases/app_auth.dart';
+import '../../../providers/app_auth_provider.dart';
 import '../../../atoms/long_button.dart';
 import '../../../providers/messaging/dm_conversations_provider.dart';
-import '../../../providers/ndk_provider.dart';
 import '../../../providers/signer_provider.dart';
 
 class _Nip07Extension {
@@ -33,8 +31,7 @@ const _kExtensions = [
     name: 'nos2x',
     description: 'Lightweight key signer for Chrome & Brave',
     browser: 'Chrome / Brave',
-    url:
-        'https://chromewebstore.google.com/detail/nos2x/kpgefcfmnafjgpblomihpgmejjdanjjp',
+    url: 'https://chromewebstore.google.com/detail/nos2x/kpgefcfmnafjgpblomihpgmejjdanjjp',
   ),
   _Nip07Extension(
     name: 'Alby',
@@ -80,26 +77,26 @@ class _OnboardingLoginExtensionPageState
     });
 
     try {
-      final webSigner = Nip07EventSigner();
-      await webSigner.getPublicKeyAsync();
-
-      final pubkey = webSigner.cachedPublicKey;
-      if (pubkey == null || pubkey.isEmpty) {
-        throw Exception('Could not retrieve public key from extension');
-      }
+      final pubkey = await ref.read(appAuthProvider).connectWebExtension();
 
       final storedAccount = LocalStorageAccount(
         loginType: LoginType.webExtension,
         pubkey: pubkey,
       );
 
-      await AppAuth.addStoredAccount(account: storedAccount, setActive: true);
-      final startupData = await AppAuth.getStartupAccountData();
-      await AppAuth.loginWithStoredAccount(
-        startupAccountData: startupData,
-        signerNoti: ref.read(signerProvider.notifier),
-        ndk: ref.read(ndkProvider),
-      );
+      await ref
+          .read(appAuthProvider)
+          .addStoredAccount(account: storedAccount, setActive: true);
+      final startupData = await ref
+          .read(appAuthProvider)
+          .getStartupAccountData();
+      await ref
+          .read(appAuthProvider)
+          .loginWithStoredAccount(
+            startupAccountData: startupData,
+            onSignerChanged: (signer) =>
+                ref.read(signerProvider.notifier).setSigner(signer),
+          );
 
       // Start DM subscription
       ref.read(dmConversationsProvider);
@@ -116,9 +113,8 @@ class _OnboardingLoginExtensionPageState
 
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Extension login failed: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Extension login failed: $e')));
     }
   }
 

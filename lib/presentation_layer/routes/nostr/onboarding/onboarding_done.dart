@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:camelus/l10n/app_localizations.dart';
@@ -10,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
 import '../../../../config/default_blossom.dart';
 import '../../../../config/default_relays.dart';
@@ -24,6 +25,7 @@ import '../../../../domain_layer/usecases/app_auth.dart';
 import '../../../../domain_layer/usecases/generate_private_key.dart';
 import '../../../atoms/long_button.dart';
 import '../../../atoms/mnemonic_grid.dart';
+import '../../../atoms/terms_acceptance.dart';
 import '../../../providers/file_upload_provider.dart';
 import '../../../providers/following_contact_state_provider.dart';
 import '../../../providers/inbox_outbox_provider.dart';
@@ -32,6 +34,7 @@ import '../../../providers/signer_provider.dart';
 
 class OnboardingDone extends ConsumerStatefulWidget {
   final Function() submitCallback;
+  final Function? onPressedBack;
 
   final OnboardingUserInfo userInfo;
 
@@ -39,16 +42,24 @@ class OnboardingDone extends ConsumerStatefulWidget {
     super.key,
     required this.submitCallback,
     required this.userInfo,
+    this.onPressedBack,
   });
   @override
   ConsumerState<OnboardingDone> createState() => _OnboardingDoneState();
 }
 
-class _OnboardingDoneState extends ConsumerState<OnboardingDone> {
+class _OnboardingDoneState extends ConsumerState<OnboardingDone>
+    with AutomaticKeepAliveClientMixin {
   bool _termsAndConditions = false;
   bool _isVisible = false;
   bool _isLoading = false;
+  bool _copied = false;
+  Timer? _copiedTimer;
   double _loadingOpacity = 0.0;
+
+  // Stepping back and returning must not generate a key the user never saved.
+  @override
+  bool get wantKeepAlive => true;
 
   late List<String> loadingTexts;
 
@@ -61,8 +72,10 @@ class _OnboardingDoneState extends ConsumerState<OnboardingDone> {
   late GeneratedPrivateKey _privateKey;
 
   void _generateKey() {
+    _copiedTimer?.cancel();
     setState(() {
       _privateKey = GeneratePrivateKey.generateKey();
+      _copied = false;
     });
   }
 
@@ -82,6 +95,12 @@ ${_privateKey.mnemonicSentence}
     """;
 
     Clipboard.setData(ClipboardData(text: clipData));
+
+    _copiedTimer?.cancel();
+    setState(() => _copied = true);
+    _copiedTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _copied = false);
+    });
   }
 
   Future<void> _broadcastAcc() async {
@@ -193,18 +212,11 @@ ${_privateKey.mnemonicSentence}
 
   @override
   void dispose() {
+    _copiedTimer?.cancel();
     super.dispose();
   }
 
   Future<void> _onSubmit() async {
-    if (!_termsAndConditions) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AppLocalizations.of(context)!.pleaseReadAndAcceptTerms),
-        ),
-      );
-      return;
-    }
     setState(() {
       _isLoading = true;
       _loadingOpacity = 1.0;
@@ -245,9 +257,12 @@ ${_privateKey.mnemonicSentence}
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
+    final l10n = AppLocalizations.of(context)!;
+
     return Scaffold(
       body: ResponsiveCenter(
-        maxWidth: 700,
+        maxWidth: 800,
         child: Stack(
           children: [
             AnimatedOpacity(
@@ -263,20 +278,41 @@ ${_privateKey.mnemonicSentence}
                         child: Column(
                           children: [
                             const SizedBox(height: 20),
+                            Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                if (widget.onPressedBack != null)
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: IconButton(
+                                      icon: Icon(
+                                        PhosphorIcons.arrowLeft,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface,
+                                      ),
+                                      onPressed: _isLoading
+                                          ? null
+                                          : () => widget.onPressedBack!(),
+                                    ),
+                                  ),
+                                Text(
+                                  l10n.recoveryPhrase,
+                                  style: TextStyle(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface,
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
                             Text(
-                              AppLocalizations.of(context)!.recoveryPhrase,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                              ),
+                              l10n.recoveryPhraseWarning,
+                              textAlign: TextAlign.center,
                             ),
-                            const SizedBox(height: 25),
-                            MnemonicSentenceGrid(
-                              words: _privateKey.mnemonicWords,
-                              isVisible: _isVisible,
-                            ),
-                            const SizedBox(height: 25),
                             Padding(
                               padding: const EdgeInsets.all(10.0),
                               child: Row(
@@ -284,62 +320,44 @@ ${_privateKey.mnemonicSentence}
                                 children: [
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.surface,
-                                      foregroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .surface,
+                                      foregroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
                                     ),
-                                    onPressed: () => {
+                                    onPressed: () {
                                       ScaffoldMessenger.of(
                                         context,
                                       ).showSnackBar(
                                         SnackBar(
-                                          duration: Duration(seconds: 2),
+                                          duration: const Duration(seconds: 2),
                                           content: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.newSeedPhraseGenerated,
+                                            l10n.newSeedPhraseGenerated,
                                           ),
                                         ),
-                                      ),
-                                      _generateKey(),
+                                      );
+                                      _generateKey();
                                     },
                                     icon: const Icon(Icons.refresh),
-                                    label: Text(
-                                      AppLocalizations.of(context)!.regenerate,
-                                    ),
+                                    label: Text(l10n.regenerate),
                                   ),
                                   const SizedBox(width: 5),
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.inverseSurface,
-                                      foregroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.surface,
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .inverseSurface,
+                                      foregroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .surface,
                                     ),
-                                    onPressed: () => {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          duration: Duration(seconds: 2),
-                                          content: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.copiedSeedPhraseToClipboard,
-                                          ),
-                                        ),
-                                      ),
-                                      _copyKey(),
-                                    },
-                                    icon: const Icon(Icons.copy),
-                                    label: Text(
-                                      AppLocalizations.of(context)!.copy,
+                                    onPressed: _copyKey,
+                                    icon: Icon(
+                                      _copied ? Icons.check : Icons.copy,
                                     ),
+                                    label: Text(l10n.copy),
                                   ),
                                   const SizedBox(width: 5),
                                   IconButton(
@@ -350,24 +368,17 @@ ${_privateKey.mnemonicSentence}
                                           : Icons.visibility_off,
                                     ),
                                     tooltip: _isVisible
-                                        ? AppLocalizations.of(
-                                            context,
-                                          )!.hideWords
-                                        : AppLocalizations.of(
-                                            context,
-                                          )!.showWords,
+                                        ? l10n.hideWords
+                                        : l10n.showWords,
                                   ),
                                 ],
                               ),
                             ),
-                            Padding(
-                              padding: EdgeInsets.all(16),
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.recoveryPhraseWarning,
-                              ),
+                            MnemonicSentenceGrid(
+                              words: _privateKey.mnemonicWords,
+                              isVisible: _isVisible,
                             ),
+                            const SizedBox(height: 20),
                           ],
                         ),
                       ),
@@ -379,76 +390,22 @@ ${_privateKey.mnemonicSentence}
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Checkbox(
-                              value: _termsAndConditions,
-                              onChanged: (value) {
-                                setState(() {
-                                  _termsAndConditions = value!;
-                                });
-                              },
-                            ),
-                            Text(
-                              AppLocalizations.of(context)!.iHaveReadAndAccept,
-                              style: TextStyle(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                fontSize: 12,
-                                fontWeight: FontWeight.normal,
-                              ),
-                            ),
-                            GestureDetector(
-                              onTap: () {
-                                Uri url = Uri.parse(
-                                  "https://camelus.app/terms/",
-                                );
-                                launchUrl(
-                                  url,
-                                  mode: LaunchMode.externalApplication,
-                                );
-                              },
-                              child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.termsAndConditions,
-                                style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold,
-                                  decoration: TextDecoration.underline,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        GestureDetector(
-                          onTap: () {
-                            Uri url = Uri.parse("https://camelus.app/privacy/");
-                            launchUrl(
-                              url,
-                              mode: LaunchMode.externalApplication,
-                            );
+                        TermsAcceptance(
+                          value: _termsAndConditions,
+                          onChanged: (value) {
+                            setState(() {
+                              _termsAndConditions = value;
+                            });
                           },
-                          child: Text(
-                            AppLocalizations.of(context)!.privacyPolicy,
-                            style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              decoration: TextDecoration.underline,
-                            ),
-                          ),
                         ),
-                        const SizedBox(height: 50),
+                        const SizedBox(height: 20),
                         SizedBox(
                           width: double.infinity,
                           height: 40,
                           child: longButton(
-                            name: AppLocalizations.of(context)!.publishAccount,
+                            name: l10n.publishAccount,
                             inverted: true,
+                            disabled: !_termsAndConditions,
                             onPressed: () => _onSubmit(),
                           ),
                         ),

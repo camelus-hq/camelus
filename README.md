@@ -49,7 +49,7 @@ Welcome to our social network app! This mobile application connects users across
 
 ## 3 Security
 
-Camelus ensures user privacy by using the Nostr protocol, which stores data in a decentralized way. This means posts, for example, are encrypted to protect user privacy. This decentralized system combined with encryption makes the network secure for sharing posts and any kind of data transactions. This is gives users control over their information.
+Posts on Nostr are public: they are signed with your key, so nobody can alter them or publish in your name, but anyone can read them. Direct messages are end-to-end encrypted (NIP-17). Your data is stored on the relays you choose instead of on a single company's servers.
 
 ##  4 Setting up the project
 

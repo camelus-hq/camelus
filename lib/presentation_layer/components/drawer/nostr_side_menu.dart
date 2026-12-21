@@ -2,12 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ndk_flutter/ndk_flutter.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:ndk_core/shared/nips/nip19/nip19.dart';
+import 'package:camelus/helpers/nip19.dart';
+
 import '../../../l10n/app_localizations.dart';
+import '../../atoms/qr_code_view.dart';
 import '../../providers/app_bar_provider/app_bottom_bar_provider.dart';
 import '../../providers/wallet_settings_provider.dart';
 import '../../routing/route_paths.dart';
@@ -128,15 +129,12 @@ class NostrSideMenu extends ConsumerWidget {
             child: InkWell(
               onTap: onTap,
               borderRadius: BorderRadius.circular(100),
-              hoverColor: Theme.of(
-                context,
-              ).colorScheme.primary.withValues(alpha: 0.05),
-              splashColor: Theme.of(
-                context,
-              ).colorScheme.primary.withValues(alpha: 0.08),
-              highlightColor: Theme.of(
-                context,
-              ).colorScheme.primary.withValues(alpha: 0.04),
+              hoverColor: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: 0.05),
+              splashColor: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: 0.08),
+              highlightColor: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: 0.04),
               child: ListTile(
                 onTap: null,
                 leading: badgeCount > 0

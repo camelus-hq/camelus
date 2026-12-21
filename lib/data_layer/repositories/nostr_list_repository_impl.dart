@@ -1,3 +1,5 @@
+import 'package:ndk/ndk.dart' as ndk;
+
 import '../../domain_layer/entities/nostr_list.dart';
 import '../../domain_layer/repositories/nostr_list_repository.dart';
 import '../data_sources/dart_ndk_source.dart';
@@ -30,6 +32,21 @@ class NostrListRepositoryImpl implements NostrListRepository {
       return starterPacks;
     });
     return listSets;
+  }
+
+  @override
+  Future<List<NostrSet>> getTrendingStarterPacks({required int limit}) async {
+    final response = dartNdkSource.dartNdk.requests.query(
+      filter: ndk.Filter(limit: limit, kinds: [NostrList.starterPack]),
+    );
+
+    final packs = <NostrSet>[];
+    await for (final event in response.stream) {
+      final ndkSet = await ndk.Nip51Set.fromEvent(event, null);
+      if (ndkSet == null) continue;
+      packs.add(NostrSetModel.fromNDK(ndkSet));
+    }
+    return packs;
   }
 
   @override

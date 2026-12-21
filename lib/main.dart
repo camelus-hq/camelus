@@ -15,8 +15,9 @@ import 'l10n/app_localizations.dart';
 //import 'data_layer/db/object_box_ndk/db_object_box.dart';
 import 'config/camelus_config.dart';
 
-import 'domain_layer/usecases/app_auth.dart';
+import 'data_layer/data_sources/app_auth_data_source.dart';
 import 'lifecycle/notifications/init_firebase.dart';
+import 'lifecycle/notifications/notification_payload_router.dart';
 import 'lifecycle/notifications/notifications_caller.dart';
 import 'data_layer/db/ndk_cache/ndk_cache_factory.dart';
 import 'presentation_layer/init/init_moderation.dart';
@@ -27,6 +28,7 @@ import 'presentation_layer/providers/db_ndk_provider.dart';
 import 'presentation_layer/providers/inbox_outbox_provider.dart';
 import 'presentation_layer/providers/language_provider.dart';
 import 'presentation_layer/providers/ndk_provider.dart';
+import 'presentation_layer/providers/notification_tap_provider.dart';
 import 'presentation_layer/providers/signer_provider.dart';
 import 'presentation_layer/providers/theme_provider.dart';
 import 'presentation_layer/providers/messaging/dm_conversations_provider.dart';
@@ -90,6 +92,10 @@ Future<void> main() async {
   // Create a ProviderContainer
   final providerContainer = ProviderContainer();
 
+  providerContainer
+      .read(notificationTapHandlerProvider)
+      .setHandler(processNotificationPayload);
+
   final appDb = providerContainer.read(dbAppProvider);
 
   final CacheManager cacheManager = await _initNdkCacheManager();
@@ -111,7 +117,8 @@ Future<void> main() async {
 
   final mySigner = await AppAuth.loginWithStoredAccount(
     startupAccountData: effectiveStartupData,
-    signerNoti: providerContainer.read(signerProvider.notifier),
+    onSignerChanged: (signer) =>
+        providerContainer.read(signerProvider.notifier).setSigner(signer),
     ndk: providerContainer.read(ndkProvider),
   );
 

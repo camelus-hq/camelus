@@ -17,23 +17,7 @@ class NostrNoteModel extends NostrNote {
   });
 
   factory NostrNoteModel.fromJson(Map<String, dynamic> json) {
-    List<dynamic> tagsJson = json['tags'] ?? [];
-    List<List<String>> tags = [];
-    //cast using for loop
-    for (List tag in tagsJson) {
-      tags.add(tag.cast<String>());
-    }
-
-    return NostrNoteModel(
-      id: json['id'],
-      pubkey: json['pubkey'],
-      createdAt: json['created_at'],
-      kind: json['kind'],
-      content: json['content'],
-      sig: json['sig'],
-      sources: json['sources'] ?? [],
-      tags: tags.map((tag) => NostrTagModel.fromJson(tag)).toList(),
-    );
+    return NostrNoteModel.fromEntity(NostrNote.fromJson(json));
   }
 
   factory NostrNoteModel.fromNDKEvent(Nip01Event nip01event) {
@@ -87,13 +71,6 @@ class NostrNoteModel extends NostrNote {
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'pubkey': pubkey,
-    'created_at': createdAt,
-    'kind': kind,
-    'content': content,
-    'sig': sig,
-    'tags': tags,
-  };
+  @override
+  Map<String, dynamic> toJson() => super.toJson();
 }

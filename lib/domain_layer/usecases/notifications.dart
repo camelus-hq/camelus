@@ -1,16 +1,7 @@
-import 'dart:convert';
-import 'dart:developer' as developer;
-import 'package:camelus/presentation_layer/routing/route_paths.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:go_router/go_router.dart';
-import 'package:ndk/ndk.dart' as ndk;
-
 import '../../config/default_relays.dart';
-import '../../data_layer/models/nostr_note_model.dart';
-import '../../lifecycle/notifications/notification_types.dart';
-import '../../main.dart';
 import '../entities/nostr_note.dart';
 import '../entities/nostr_tag.dart';
+import '../entities/notification_type_local.dart';
 import '../repositories/notifications_repository.dart';
 import 'inbox_outbox.dart';
 
@@ -18,15 +9,15 @@ class Notifications {
   static const int maxRelaySelection = 4;
 
   final NotificationsRepository _notificationsRepo;
-  final ndk.EventSigner? _eventSigner;
+  final String? _userPubkey;
   final InboxOutbox _inboxOutbox;
 
   Notifications({
     required NotificationsRepository notificationsRepository,
-    required ndk.EventSigner? eventSigner,
+    required String? userPubkey,
     required InboxOutbox inboxOutbox,
   }) : _notificationsRepo = notificationsRepository,
-       _eventSigner = eventSigner,
+       _userPubkey = userPubkey,
        _inboxOutbox = inboxOutbox;
 
   Future<bool> registerDevice({
@@ -34,7 +25,7 @@ class Notifications {
     List<int>? kinds,
     List<String>? relays,
   }) async {
-    if (_eventSigner == null) {
+    if (_userPubkey == null) {
       throw Exception("cannot register device without signer");
     }
 
@@ -42,10 +33,9 @@ class Notifications {
     final chosenRelays = (relays != null && relays.isNotEmpty)
         ? relays
         : availableRelays;
-    final readRelays = _dedupeRelays(
-      chosenRelays,
-    ).take(maxRelaySelection).toList();
-    final myPubkey = _eventSigner.getPublicKey();
+    final readRelays = _dedupeRelays(chosenRelays)
+        .take(maxRelaySelection)
+        .toList();
 
     final kindTags = (kinds ?? [])
         .map((kind) => NostrTag(type: "kind", value: kind.toString()))
@@ -53,7 +43,7 @@ class Notifications {
 
     final registrationNote = NostrNote(
       id: "",
-      pubkey: myPubkey,
+      pubkey: _userPubkey,
       createdAt: DateTime.now().millisecondsSinceEpoch ~/ 1000,
       kind: 0,
       content: "",
@@ -64,14 +54,8 @@ class Notifications {
           return NostrTag(type: "relay", value: relayUrl);
         }),
         ...kindTags,
-
-        //NostrTag(type: "relay", value: "ws://localhost:10547")
       ],
     );
-
-    //   ["challenge", "your_firebase_token_or_webhook_url"],
-    //   ["relay", "wss://relay1.example.com"],
-    //   ["relay", "wss://relay2.example.com"]
 
     return _notificationsRepo.registerDevice(
       token: token,
@@ -82,13 +66,12 @@ class Notifications {
   Future<List<String>> getAvailableReadRelays() async {
     final fallbackRelays = _defaultReadRelays();
 
-    if (_eventSigner == null) {
+    if (_userPubkey == null) {
       return fallbackRelays;
     }
 
     try {
-      final myPubkey = _eventSigner.getPublicKey();
-      final nip65data = await _inboxOutbox.getNip65data(myPubkey);
+      final nip65data = await _inboxOutbox.getNip65data(_userPubkey);
 
       if (nip65data == null) {
         return fallbackRelays;
@@ -172,46 +155,5 @@ class Notifications {
       body: body,
       payload: payload,
     );
-  }
-
-  /// called on foreground or paused
-  void onNotificationTap(NotificationResponse notiResponse) {
-    developer.log("onNotificationTapUsecase ${notiResponse.payload}");
-
-    processNotificationPayload(notiResponse.payload);
-  }
-
-  /// gets called on lauch if payload is found
-  static void processNotificationPayload(String? payload) {
-    if (payload == null) {
-      return;
-    }
-    final payloadJson = jsonDecode(payload);
-    final routeTo = payloadJson['route'] as String?;
-
-    if (payloadJson['kind'] == 1) {
-      final nostrEventJson = jsonDecode(payloadJson['event']);
-      final bool likleyDirectReply = payloadJson['likleyDirectReply'];
-      final nostrEvent = NostrNoteModel.fromJson(nostrEventJson);
-
-      if (likleyDirectReply) {
-        final replyId = nostrEvent.getDirectReply?.value;
-        final rootId = nostrEvent.getRootReply?.value;
-
-        GoRouter.of(navigatorKey.currentContext!).push(
-          RoutePaths.status(
-            pubkey: nostrEvent.pubkey,
-            eventId: rootId ?? replyId ?? nostrEvent.id,
-            scrollIntoView: replyId,
-          ),
-        );
-      }
-      return;
-    }
-    if (routeTo != null) {
-      GoRouter.of(navigatorKey.currentContext!).push(routeTo);
-    } else {
-      developer.log("no route found in payload");
-    }
   }
 }

@@ -1,5 +1,3 @@
-import 'package:flutter/foundation.dart';
-
 class FeedFilter {
   // feed id is included in the query to better track errors
   final String feedId;
@@ -55,17 +53,26 @@ class FeedFilter {
 
     return other is FeedFilter &&
         other.feedId == feedId &&
-        listEquals(other.ids, ids) &&
-        listEquals(other.authors, authors) &&
-        listEquals(other.kinds, kinds) &&
+        _listEquals(other.ids, ids) &&
+        _listEquals(other.authors, authors) &&
+        _listEquals(other.kinds, kinds) &&
         other.search == search &&
-        listEquals(other.eTags, eTags) &&
-        listEquals(other.pTags, pTags) &&
-        listEquals(other.tTags, tTags) &&
-        listEquals(other.aTags, aTags) &&
-        listEquals(other.dTags, dTags);
+        _listEquals(other.eTags, eTags) &&
+        _listEquals(other.pTags, pTags) &&
+        _listEquals(other.tTags, tTags) &&
+        _listEquals(other.aTags, aTags) &&
+        _listEquals(other.dTags, dTags);
   }
 
   @override
   int get hashCode => feedId.hashCode;
+}
+
+bool _listEquals<T>(List<T>? a, List<T>? b) {
+  if (a == null) return b == null;
+  if (b == null || a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
+  }
+  return true;
 }

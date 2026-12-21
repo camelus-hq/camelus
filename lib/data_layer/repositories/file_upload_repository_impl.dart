@@ -1,8 +1,6 @@
-import 'dart:io';
-
 import 'package:ndk/entities.dart' as ndk_entities;
-import 'package:mime/mime.dart';
 
+import '../../domain_layer/entities/blob_upload.dart';
 import '../../domain_layer/entities/mem_file.dart';
 import '../../domain_layer/repositories/upload_file_repository.dart';
 import '../data_sources/dart_ndk_source.dart';
@@ -19,36 +17,52 @@ class FileUploadRepositoryImpl implements FileUploadRepository {
   });
 
   @override
-  Future<List<ndk_entities.BlobUploadResult>> uploadMemFile(
-    MemFile memFile,
-  ) async {
+  Future<List<BlobUploadResult>> uploadMemFile(MemFile memFile) async {
     final model = MemFileModel.fromMemFile(memFile);
-    final result = await dartNdkSource.dartNdk.files.upload(
+    final results = await dartNdkSource.dartNdk.files.upload(
       file: model.toNdk(),
     );
-    return result;
+
+    return results.map(_mapUploadResult).toList();
   }
 
-  @override
-  Future<List<ndk_entities.BlobUploadResult>> uploadFilePath(File file) async {
-    final bytes = await file.readAsBytes();
-    final mimeType = lookupMimeType(file.path);
-    final filename = file.path.split('/').last;
-    if (mimeType == null || mimeType.isEmpty) {
-      throw Exception("No mime type found");
-    }
-
-    final memFile = MemFile(bytes: bytes, mimeType: mimeType, name: filename);
-    return uploadMemFile(memFile);
-  }
-
-  @override
-  Future<List<ndk_entities.RelayBroadcastResponse>> setFileUploadServers(
-    List<String> servers,
-  ) {
-    return dartNdkSource.dartNdk.blossomUserServerList.publishUserServerList(
-      serverUrlsOrdered: servers,
+  BlobUploadResult _mapUploadResult(ndk_entities.BlobUploadResult result) {
+    final descriptor = result.descriptor;
+    return BlobUploadResult(
+      serverUrl: result.serverUrl,
+      success: result.success,
+      descriptor: descriptor == null
+          ? null
+          : BlobDescriptor(
+              url: descriptor.url,
+              sha256: descriptor.sha256,
+              size: descriptor.size,
+              type: descriptor.type,
+              uploaded: descriptor.uploaded,
+            ),
+      error: result.error,
+      statusCode: result.statusCode,
+      reason: result.reason,
     );
+  }
+
+  @override
+  Future<List<RelayBroadcastResponse>> setFileUploadServers(
+    List<String> servers,
+  ) async {
+    final responses = await dartNdkSource.dartNdk.blossomUserServerList
+        .publishUserServerList(serverUrlsOrdered: servers);
+
+    return responses
+        .map(
+          (response) => RelayBroadcastResponse(
+            relayUrl: response.relayUrl,
+            okReceived: response.okReceived,
+            broadcastSuccessful: response.broadcastSuccessful,
+            msg: response.msg,
+          ),
+        )
+        .toList();
   }
 
   @override
@@ -63,8 +77,13 @@ class FileUploadRepositoryImpl implements FileUploadRepository {
     try {
       final result = await httpRequest.getRequest(url);
       return result.isNotEmpty;
-    } catch (e) {
+    } catch (_) {
       return false;
     }
+  }
+
+  @override
+  Future<String> checkUrl(String url) {
+    return dartNdkSource.dartNdk.files.checkUrl(url: url);
   }
 }

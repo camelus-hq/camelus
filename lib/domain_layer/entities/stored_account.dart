@@ -1,5 +1,4 @@
-import 'package:ndk/ndk.dart';
-
+import 'bunker_connection.dart';
 import 'key_pair.dart';
 
 enum LoginType {

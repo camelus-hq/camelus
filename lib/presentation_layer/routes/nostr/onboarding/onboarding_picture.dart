@@ -10,8 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import '../../../../domain_layer/usecases/remove_image_metadata.dart';
 import '../../../atoms/camer_upload.dart';
+import '../../../providers/image_file_provider.dart';
 import '../../../atoms/long_button.dart';
 
 class OnboardingPicture extends ConsumerStatefulWidget {
@@ -42,7 +42,7 @@ class _OnboardingPictureState extends ConsumerState<OnboardingPicture> {
     if (result != null) {
       File file = File(result.path!);
       try {
-        final myImage = await RemoveImageMetadata.fileToMemFile(file);
+        final myImage = await ref.read(imageFileProvider).readImageFile(file);
 
         widget.signUpInfo.picture = myImage;
         _openCropImagePopup(myImage.bytes);

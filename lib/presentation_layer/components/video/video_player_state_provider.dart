@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:collection';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ndk/ndk.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../providers/ndk_provider.dart';
+import '../../../domain_layer/usecases/file_upload.dart';
+import '../../providers/file_upload_provider.dart';
 
 class VideoPlayerKey {
   final String videoId;
@@ -69,7 +69,7 @@ class VideoPlayerNotifier extends AsyncNotifier<VideoState> {
       Queue<VideoPlayerNotifier>();
 
   final VideoPlayerKey key;
-  late final Ndk ndk;
+  late final FileUpload _fileUpload;
   VideoPlayerController? _controller;
   Timer? _hideControlsTimer;
 
@@ -77,8 +77,7 @@ class VideoPlayerNotifier extends AsyncNotifier<VideoState> {
 
   @override
   Future<VideoState> build() async {
-    final ndkP = ref.read(ndkProvider);
-    ndk = ndkP;
+    _fileUpload = ref.read(fileUploadProvider);
 
     ref.onDispose(() {
       _hideControlsTimer?.cancel();
@@ -202,7 +201,7 @@ class VideoPlayerNotifier extends AsyncNotifier<VideoState> {
     }
 
     try {
-      final checkedLink = await ndk.files.checkUrl(url: normalizedLink);
+      final checkedLink = await _fileUpload.checkUrl(normalizedLink);
       return checkedLink;
     } catch (_) {
       return null;

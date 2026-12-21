@@ -4,12 +4,12 @@ import 'dart:io';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
-import 'package:camelus/data_layer/models/post_context.dart';
+import 'package:camelus/domain_layer/entities/post_context.dart';
 import 'package:camelus/domain_layer/entities/user_metadata.dart';
-import 'package:camelus/domain_layer/usecases/remove_image_metadata.dart';
 import 'package:camelus/helpers/helpers.dart';
 import 'package:camelus/l10n/app_localizations.dart';
 import 'package:camelus/presentation_layer/atoms/picture.dart';
+import 'package:camelus/presentation_layer/providers/image_file_provider.dart';
 import 'package:camelus/presentation_layer/providers/metadata_state_provider.dart';
 import 'package:camelus/presentation_layer/providers/search_provider.dart';
 import 'package:camelus/presentation_layer/providers/write_post_state.provider.dart';
@@ -48,9 +48,9 @@ class _WritePostState extends ConsumerState<WritePost> {
 
     try {
       for (final image in result) {
-        final myImage = await RemoveImageMetadata.fileToMemFile(
-          File(image.path),
-        );
+        final myImage = await ref
+            .read(imageFileProvider)
+            .readImageFile(File(image.path));
         ref.read(writePostStateProvider.notifier).addImage(myImage);
       }
     } catch (e) {

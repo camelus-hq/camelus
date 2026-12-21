@@ -15,6 +15,10 @@ class GetNostrLists {
     );
   }
 
+  Future<List<NostrSet>> getTrendingStarterPacks({required int limit}) {
+    return _nostrListRepository.getTrendingStarterPacks(limit: limit);
+  }
+
   Future<NostrSet> broadcastStarterPack({required NostrSet starterPack}) {
     return _nostrListRepository.broadcastStarterPack(starterPack: starterPack);
   }

@@ -3,16 +3,15 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ndk/entities.dart' as ndk_entities;
 
-import '../../../data_layer/models/post_context.dart';
 import '../../../domain_layer/entities/nostr_note.dart';
+import '../../../domain_layer/entities/post_context.dart';
 import '../../../domain_layer/entities/parsed_post.dart';
 import '../../../domain_layer/entities/user_metadata.dart';
-import '../../../domain_layer/usecases/app_auth.dart';
 import '../../routing/route_paths.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../atoms/my_profile_picture.dart';
+import '../auth/login_prompt.dart';
 import '../../providers/ndk_provider.dart';
 import '../../providers/reactions_state_provider.dart';
 import '../../providers/reposts_state_provider.dart';
@@ -55,14 +54,7 @@ class NoteCard extends ConsumerWidget {
     // Watch trusted assertions metrics stream
     final metricsAsync = ref.watch(
       eventMetricsProvider(
-        EventMetricsParams(
-          eventId: note.nostrNote.id,
-          metrics: {
-            ndk_entities.Nip85Metric.commentCount,
-            ndk_entities.Nip85Metric.repostCount,
-            ndk_entities.Nip85Metric.reactionCount,
-          },
-        ),
+        EventMetricsParams.noteCard(eventId: note.nostrNote.id),
       ),
     );
 
@@ -121,14 +113,14 @@ class NoteCard extends ConsumerWidget {
                 likeCount: metrics?.reactionCount,
                 onComment: () {
                   if (!canSign) {
-                    AppAuth.showLoginPrompt(context);
+                    showLoginPrompt(context);
                     return;
                   }
                   _writeReply(context, note.nostrNote);
                 },
                 onLike: () {
                   if (!canSign) {
-                    AppAuth.showLoginPrompt(context);
+                    showLoginPrompt(context);
                     return;
                   }
                   ref
@@ -143,7 +135,7 @@ class NoteCard extends ConsumerWidget {
                     .isReposted,
                 onRetweet: () {
                   if (!canSign) {
-                    AppAuth.showLoginPrompt(context);
+                    showLoginPrompt(context);
                     return;
                   }
                   ref
@@ -154,7 +146,7 @@ class NoteCard extends ConsumerWidget {
                     openBottomSheetShare(context, ref, note.nostrNote),
                 onMore: () {
                   if (!canSign) {
-                    AppAuth.showLoginPrompt(context);
+                    showLoginPrompt(context);
                     return;
                   }
                   return openBottomSheetMore(context, note.nostrNote);

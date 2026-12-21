@@ -3,12 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 
-import 'package:ndk_flutter/ndk_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../../helpers/wallet_number_formatting.dart';
 
 import '../../../../atoms/copy_to_clipboard.dart';
+import '../../../../atoms/qr_code_view.dart';
 import '../../../../atoms/long_button.dart';
 import '../wallet_receive_state_provider.dart';
 
@@ -48,9 +48,8 @@ class WalletReceiveRequest extends ConsumerWidget {
           Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Theme.of(
-                context,
-              ).colorScheme.primary.withValues(alpha: 0.9),
+              color: Theme.of(context).colorScheme.primary
+                  .withValues(alpha: 0.9),
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(20),
                 bottomRight: Radius.circular(20),
@@ -160,9 +159,10 @@ class WalletReceiveRequest extends ConsumerWidget {
                             child: CopyClipboardButton(
                               value: state.request!,
                               copyText: "Copy invoice",
-                              backgroundColor: Theme.of(
-                                context,
-                              ).colorScheme.primary.withValues(alpha: 0.8),
+                              backgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .primary
+                                  .withValues(alpha: 0.8),
                             ),
                           ),
                         ],
@@ -252,9 +252,8 @@ class ContactReciever extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.primary.withValues(alpha: 0.8),
+            backgroundColor: Theme.of(context).colorScheme.primary
+                .withValues(alpha: 0.8),
             child: Text(
               'NA',
               style: TextStyle(color: Colors.white, fontSize: 12),
@@ -296,9 +295,8 @@ class TokenReciever extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.primary.withValues(alpha: 0.8),
+            backgroundColor: Theme.of(context).colorScheme.primary
+                .withValues(alpha: 0.8),
             child: Text(
               'TK',
               style: TextStyle(color: Colors.white, fontSize: 12),
@@ -350,9 +348,8 @@ class WalletReciever extends StatelessWidget {
       child: Row(
         children: [
           CircleAvatar(
-            backgroundColor: Theme.of(
-              context,
-            ).colorScheme.primary.withValues(alpha: 0.8),
+            backgroundColor: Theme.of(context).colorScheme.primary
+                .withValues(alpha: 0.8),
             child: Text(
               'NA',
               style: TextStyle(color: Colors.white, fontSize: 12),

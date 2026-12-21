@@ -1,21 +1,16 @@
-import 'dart:async';
 import 'dart:convert';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:go_router/go_router.dart';
 import 'package:ndk/data_layer/repositories/signers/nip46_event_signer.dart';
 import 'package:ndk/ndk.dart';
 import 'package:ndk_flutter/ndk_flutter.dart';
-import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
-import '../../l10n/app_localizations.dart';
-import '../../presentation_layer/providers/signer_provider.dart';
-import '../entities/stored_account.dart';
 
-/// This class is used to store and retrive user information from secure storage. \
-/// the storage keys [nostrKeys] and [nip55Signer] are used to store the user's keypair and amber public key respectively.
+import '../../domain_layer/entities/stored_account.dart';
+
+/// Stores account material in `flutter_secure_storage` and creates NDK signers.
+///
+/// This is an adapter: credentials never live in the domain layer.
 class AppAuth {
   static const accountStorageKey = kDebugMode
       ? "DEV_storedAccounts"
@@ -26,6 +21,24 @@ class AppAuth {
 
   static FlutterSecureStorage secureStorage = const FlutterSecureStorage();
   static final nip55Signer = Nip55Signer();
+
+  static Future<bool> isAmberInstalled() => nip55Signer.isAppInstalled();
+
+  /// Registers with Amber and returns the authenticated public key.
+  static Future<String> amberRegisterPubkey() async {
+    final signer = await amberRegister();
+    return signer.publicKey;
+  }
+
+  static Future<String> connectWebExtension() async {
+    final signer = Nip07EventSigner();
+    await signer.getPublicKeyAsync();
+    final pubkey = signer.cachedPublicKey;
+    if (pubkey == null || pubkey.isEmpty) {
+      throw Exception('Could not retrieve public key from extension');
+    }
+    return pubkey;
+  }
 
   /// logs in with amber and sets the storage flag for amber
   static Future<Nip55EventSigner> amberRegister() async {
@@ -62,11 +75,7 @@ class AppAuth {
     final npub = amberValue['signature'] ?? '';
     final pubkeyHex = Nip19.decode(npub);
 
-    final amberSigner = Nip55EventSigner(
-      publicKey: pubkeyHex,
-      nip55Signer: nip55Signer,
-    );
-    return amberSigner;
+    return Nip55EventSigner(publicKey: pubkeyHex, nip55Signer: nip55Signer);
   }
 
   static Future<Nip55EventSigner> _amberLogin(String amberPubkey) async {
@@ -75,19 +84,15 @@ class AppAuth {
       throw Exception('Amber is not installed');
     }
 
-    final amberSigner = Nip55EventSigner(
-      publicKey: amberPubkey,
-      nip55Signer: nip55Signer,
-    );
-    return amberSigner;
+    return Nip55EventSigner(publicKey: amberPubkey, nip55Signer: nip55Signer);
   }
 
-  /// tries to login with stored account data
-  /// returns the event signer if successful, null otherwise
+  /// Tries to log in with stored account data.
+  /// Returns the event signer if successful, null otherwise.
   static Future<EventSigner?> loginWithStoredAccount({
     required StartupAccountData startupAccountData,
-    required SingerNotifier signerNoti,
     required Ndk ndk,
+    required void Function(EventSigner) onSignerChanged,
   }) async {
     switch (startupAccountData.loginType) {
       case LoginType.privateKey:
@@ -97,7 +102,7 @@ class AppAuth {
           publicKey: keyPair.publicKey,
         );
         ndk.accounts.loginExternalSigner(signer: signer);
-        signerNoti.setSigner(signer);
+        onSignerChanged(signer);
 
         return signer;
       case LoginType.amber:
@@ -105,26 +110,31 @@ class AppAuth {
         final amberSigner = await _amberLogin(amberPubkey);
 
         ndk.accounts.loginExternalSigner(signer: amberSigner);
-        signerNoti.setSigner(amberSigner);
+        onSignerChanged(amberSigner);
 
         return amberSigner;
 
       case LoginType.bunkerConnection:
-        if (startupAccountData.account!.bunkerConnection == null) {
+        final storedConnection = startupAccountData.account!.bunkerConnection;
+        if (storedConnection == null) {
           return null;
         }
 
         try {
           final signer = Nip46EventSigner(
             eventSignerFactory: Bip340EventSignerFactory(),
-            connection: startupAccountData.account!.bunkerConnection!,
+            connection: BunkerConnection(
+              privateKey: storedConnection.privateKey,
+              remotePubkey: storedConnection.remotePubkey,
+              relays: storedConnection.relays,
+            ),
             requests: ndk.requests,
             broadcast: ndk.broadcast,
-            cachedPublicKey: startupAccountData.account?.pubkey!,
+            cachedPublicKey: startupAccountData.account?.pubkey,
           );
           ndk.accounts.loginExternalSigner(signer: signer);
 
-          signerNoti.setSigner(signer);
+          onSignerChanged(signer);
           return signer;
         } catch (_) {
           return null;
@@ -148,7 +158,7 @@ class AppAuth {
         if (webPubkey == null) return null;
         final webSigner = Nip07EventSigner(cachedPublicKey: webPubkey);
         ndk.accounts.loginExternalSigner(signer: webSigner);
-        signerNoti.setSigner(webSigner);
+        onSignerChanged(webSigner);
         return webSigner;
 
       case LoginType.register:
@@ -173,14 +183,12 @@ class AppAuth {
         .map((e) => LocalStorageAccount.fromJson(e))
         .toList();
 
-    // check if pubkey matches
-
     LocalStorageAccount matchedAccount;
     try {
       matchedAccount = storedAccountsList.firstWhere(
         (account) => account.pubkey == activeAccountPubkey,
       );
-    } catch (e) {
+    } catch (_) {
       // if no match found, use last account or register if list is empty
       matchedAccount = storedAccountsList.isNotEmpty
           ? storedAccountsList.last
@@ -220,48 +228,9 @@ class AppAuth {
     }
   }
 
-  /// deltes the keys from storage.
-  /// This is used to log out the user
+  /// Deletes the keys from storage. Used to log out the user.
   static Future<void> clearAllAccounts() async {
     await secureStorage.delete(key: AppAuth.activeAccountPubkeyStorageKey);
     await secureStorage.delete(key: AppAuth.accountStorageKey);
-  }
-
-  static void showLoginPrompt(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) => BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
-        child: AlertDialog(
-          icon: Icon(
-            PhosphorIcons.lockKey,
-            size: 48,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-          title: Text(
-            AppLocalizations.of(context)!.loginRegistrationRequired,
-            textAlign: TextAlign.center,
-          ),
-          content: Text(
-            AppLocalizations.of(context)!.pleaseLoginToInteract,
-            textAlign: TextAlign.center,
-          ),
-          actionsAlignment: MainAxisAlignment.center,
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(AppLocalizations.of(context)!.cancel),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(context);
-                context.push('/onboarding');
-              },
-              child: Text(AppLocalizations.of(context)!.loginRegister),
-            ),
-          ],
-        ),
-      ),
-    );
   }
 }

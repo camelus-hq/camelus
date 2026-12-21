@@ -1,16 +1,15 @@
 import 'dart:developer';
 
 import 'package:camelus/l10n/app_localizations.dart';
-import 'package:camelus/presentation_layer/providers/ndk_provider.dart';
 import 'package:camelus/presentation_layer/providers/signer_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:ndk_core/shared/nips/nip19/nip19.dart';
+import 'package:camelus/helpers/nip19.dart';
 
 import '../../domain_layer/entities/invite_data.dart';
-import '../../domain_layer/usecases/app_auth.dart';
+import '../providers/app_auth_provider.dart';
 import '../../helpers/helpers.dart';
 import '../routing/route_paths.dart';
 import '../atoms/long_button.dart';
@@ -171,12 +170,14 @@ class _DeeplinkRecieverPageState extends ConsumerState<DeeplinkRecieverPage> {
         ? _decodePubkey(inviteData.listNpub!)
         : null;
 
-    final startupAcc = await AppAuth.getStartupAccountData();
-    final mySigner = await AppAuth.loginWithStoredAccount(
-      startupAccountData: startupAcc,
-      signerNoti: ref.read(signerProvider.notifier),
-      ndk: ref.read(ndkProvider),
-    );
+    final startupAcc = await ref.read(appAuthProvider).getStartupAccountData();
+    final mySigner = await ref
+        .read(appAuthProvider)
+        .loginWithStoredAccount(
+          startupAccountData: startupAcc,
+          onSignerChanged: (signer) =>
+              ref.read(signerProvider.notifier).setSigner(signer),
+        );
 
     if (mySigner != null) {
       _navigateToStarterPack(

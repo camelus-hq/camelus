@@ -4,7 +4,6 @@ import 'package:camelus/l10n/app_localizations.dart';
 import 'package:camelus/presentation_layer/components/full_screen_loading.dart';
 import 'package:camelus/presentation_layer/components/responsive_center.dart';
 import 'package:camelus/presentation_layer/providers/messaging/dm_conversations_provider.dart';
-import 'package:camelus/presentation_layer/providers/ndk_provider.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -20,7 +19,7 @@ import '../../../../domain_layer/entities/nip_65.dart';
 import '../../../../domain_layer/entities/onboarding_user_info.dart';
 import '../../../../domain_layer/entities/stored_account.dart';
 import '../../../../domain_layer/entities/user_metadata.dart';
-import '../../../../domain_layer/usecases/app_auth.dart';
+import '../../../providers/app_auth_provider.dart';
 import '../../../../domain_layer/usecases/generate_private_key.dart';
 import '../../../atoms/long_button.dart';
 import '../../../atoms/mnemonic_grid.dart';
@@ -224,13 +223,17 @@ ${_privateKey.mnemonicSentence}
       keyPair: myKeyPair,
     );
 
-    await AppAuth.addStoredAccount(account: storedAccount, setActive: true);
-    final startupData = await AppAuth.getStartupAccountData();
-    await AppAuth.loginWithStoredAccount(
-      startupAccountData: startupData,
-      signerNoti: ref.read(signerProvider.notifier),
-      ndk: ref.read(ndkProvider),
-    );
+    await ref
+        .read(appAuthProvider)
+        .addStoredAccount(account: storedAccount, setActive: true);
+    final startupData = await ref.read(appAuthProvider).getStartupAccountData();
+    await ref
+        .read(appAuthProvider)
+        .loginWithStoredAccount(
+          startupAccountData: startupData,
+          onSignerChanged: (signer) =>
+              ref.read(signerProvider.notifier).setSigner(signer),
+        );
 
     // Start DM subscription
     ref.read(dmConversationsProvider);
@@ -284,26 +287,24 @@ ${_privateKey.mnemonicSentence}
                                 children: [
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.surface,
-                                      foregroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .surface,
+                                      foregroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
                                     ),
                                     onPressed: () => {
-                                      ScaffoldMessenger.of(
-                                        context,
-                                      ).showSnackBar(
-                                        SnackBar(
-                                          duration: Duration(seconds: 2),
-                                          content: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.newSeedPhraseGenerated,
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                            SnackBar(
+                                              duration: Duration(seconds: 2),
+                                              content: Text(
+                                                AppLocalizations.of(context)!
+                                                    .newSeedPhraseGenerated,
+                                              ),
+                                            ),
                                           ),
-                                        ),
-                                      ),
                                       _generateKey(),
                                     },
                                     icon: const Icon(Icons.refresh),
@@ -314,12 +315,12 @@ ${_privateKey.mnemonicSentence}
                                   const SizedBox(width: 5),
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.inverseSurface,
-                                      foregroundColor: Theme.of(
-                                        context,
-                                      ).colorScheme.surface,
+                                      backgroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .inverseSurface,
+                                      foregroundColor: Theme.of(context)
+                                          .colorScheme
+                                          .surface,
                                     ),
                                     onPressed: () => {
                                       ScaffoldMessenger.of(
@@ -328,9 +329,8 @@ ${_privateKey.mnemonicSentence}
                                         SnackBar(
                                           duration: Duration(seconds: 2),
                                           content: Text(
-                                            AppLocalizations.of(
-                                              context,
-                                            )!.copiedSeedPhraseToClipboard,
+                                            AppLocalizations.of(context)!
+                                                .copiedSeedPhraseToClipboard,
                                           ),
                                         ),
                                       ),
@@ -350,12 +350,10 @@ ${_privateKey.mnemonicSentence}
                                           : Icons.visibility_off,
                                     ),
                                     tooltip: _isVisible
-                                        ? AppLocalizations.of(
-                                            context,
-                                          )!.hideWords
-                                        : AppLocalizations.of(
-                                            context,
-                                          )!.showWords,
+                                        ? AppLocalizations.of(context)!
+                                              .hideWords
+                                        : AppLocalizations.of(context)!
+                                              .showWords,
                                   ),
                                 ],
                               ),
@@ -363,9 +361,8 @@ ${_privateKey.mnemonicSentence}
                             Padding(
                               padding: EdgeInsets.all(16),
                               child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.recoveryPhraseWarning,
+                                AppLocalizations.of(context)!
+                                    .recoveryPhraseWarning,
                               ),
                             ),
                           ],
@@ -409,13 +406,12 @@ ${_privateKey.mnemonicSentence}
                                 );
                               },
                               child: Text(
-                                AppLocalizations.of(
-                                  context,
-                                )!.termsAndConditions,
+                                AppLocalizations.of(context)!
+                                    .termsAndConditions,
                                 style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   decoration: TextDecoration.underline,

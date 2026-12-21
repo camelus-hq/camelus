@@ -55,6 +55,7 @@ dependencies:
   image_picker: ^1.2.3
   mime: ^2.0.0
   photo_view: ^0.15.0
+  qr: ^4.0.1
   shared_preferences: ^2.5.5
 
   custom_refresh_indicator: ^4.0.1

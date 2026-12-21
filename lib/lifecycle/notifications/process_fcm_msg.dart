@@ -10,7 +10,7 @@ import '../../presentation_layer/providers/metadata_provider.dart';
 import '../../presentation_layer/providers/ndk_provider.dart';
 import '../../presentation_layer/providers/notifications_provider.dart';
 import '../../presentation_layer/providers/signer_provider.dart';
-import 'notification_types.dart';
+import '../../domain_layer/entities/notification_type_local.dart';
 
 /// processes a FCM message
 Future<void> processFcmData({

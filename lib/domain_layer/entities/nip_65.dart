@@ -1,4 +1,4 @@
-import 'package:ndk/entities.dart';
+import 'package:camelus/config/read_write_marker.dart';
 
 class Nip65 {
   String pubKey;

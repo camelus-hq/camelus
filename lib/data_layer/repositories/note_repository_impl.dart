@@ -1,6 +1,5 @@
 import 'package:ndk/entities.dart' as ndk_entities;
 import 'package:ndk/ndk.dart' as ndk;
-import 'package:rxdart/rxdart.dart';
 
 import '../../domain_layer/entities/nostr_note.dart';
 import '../../domain_layer/repositories/note_repository.dart';
@@ -78,7 +77,7 @@ class NoteRepositoryImpl implements NoteRepository {
 
   /// Get all notes by a list of authors using a query
   @override
-  ReplaySubject<NostrNote> getTextNotesByAuthors({
+  Stream<NostrNote> getTextNotesByAuthors({
     required List<String> authors,
     required String requestId,
     int? since,
@@ -102,17 +101,7 @@ class NoteRepositoryImpl implements NoteRepository {
       cacheWrite: true,
     );
 
-    ReplaySubject<NostrNote> subject = ReplaySubject<NostrNote>();
-
-    response.stream
-        .map((event) => NostrNoteModel.fromNDKEvent(event))
-        .listen((event) {
-          subject.add(event);
-        })
-        .onDone(() {
-          subject.close();
-        });
-    return subject;
+    return response.stream.map((event) => NostrNoteModel.fromNDKEvent(event));
   }
 
   @override

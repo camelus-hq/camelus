@@ -4,7 +4,7 @@ import 'package:camelus/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../domain_layer/usecases/app_auth.dart';
+import '../auth/login_prompt.dart';
 import '../../atoms/long_button.dart';
 import '../../providers/ndk_provider.dart';
 import '../write_post.dart';
@@ -26,7 +26,7 @@ class NostrSideMenuPostButton extends ConsumerWidget {
         onPressed: () {
           if (!canSign) {
             // Show login dialog instead
-            AppAuth.showLoginPrompt(context);
+            showLoginPrompt(context);
 
             return;
           }

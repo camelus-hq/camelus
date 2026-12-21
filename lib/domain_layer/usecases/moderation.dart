@@ -1,6 +1,3 @@
-import 'package:ndk/ndk.dart';
-
-import '../../data_layer/models/nostr_note_model.dart';
 import '../entities/bloom_filter_data.dart';
 import '../entities/nostr_note.dart';
 import '../entities/nostr_tag.dart';
@@ -13,15 +10,12 @@ class Moderation {
   final ModerationRepository _moderationRepository;
 
   final GetNotes _notes;
-  final Ndk _ndk;
 
   Moderation({
     required ModerationRepository moderationrepository,
     required GetNotes notes,
-    required Ndk ndk,
   }) : _moderationRepository = moderationrepository,
-       _notes = notes,
-       _ndk = ndk;
+       _notes = notes;
 
   Future<void> muteUser(String npub) async {
     throw UnimplementedError();
@@ -79,13 +73,7 @@ class Moderation {
       ]);
     }
 
-    final NostrNoteModel model = NostrNoteModel.fromEntity(report);
-    final ndkEvent = model.toNDKEvent();
-
-    // sign
-    await _ndk.accounts.sign(ndkEvent);
-
-    final signedReport = NostrNoteModel.fromNDKEvent(ndkEvent);
+    final signedReport = await _moderationRepository.signReport(report);
 
     final List<Future> futures = [_notes.broadcastNote(signedReport)];
 

@@ -7,6 +7,7 @@ import '../../data_layer/repositories/notifications/notifications_repository_imp
 import '../../domain_layer/repositories/notifications_repository.dart';
 import '../../domain_layer/usecases/notifications.dart';
 import 'inbox_outbox_provider.dart';
+import 'notification_tap_provider.dart';
 import 'serverpod_provider.dart';
 import 'signer_provider.dart';
 
@@ -31,12 +32,15 @@ final notificationsProvider = FutureProvider<Notifications>((ref) async {
   );
   final Notifications notifications = Notifications(
     notificationsRepository: notiRepo,
-    eventSigner: mySigner,
+    userPubkey: mySigner?.getPublicKey(),
     inboxOutbox: inboxOutbox,
   );
 
   // set NotificationTab callback
-  notiDs.onNotificationTap = notifications.onNotificationTap;
+  final notificationTapHandler = ref.watch(notificationTapHandlerProvider);
+  notiDs.onNotificationTap = (response) {
+    notificationTapHandler.handle(response.payload);
+  };
 
   return notifications;
 });

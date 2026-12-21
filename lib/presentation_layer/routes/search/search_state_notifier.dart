@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:http/http.dart' as http;
-import 'package:ndk_core/shared/nips/nip19/nip19.dart';
-import 'package:camelus/data_layer/data_sources/http_request_data_source.dart';
+import 'package:camelus/helpers/nip19.dart';
 
 import '../../../domain_layer/entities/nostr_note.dart';
 import '../../../domain_layer/entities/user_metadata.dart';
 import '../../../domain_layer/usecases/search.dart';
+import '../../providers/http_request_provider.dart';
 import '../../providers/search_provider.dart';
 
 class SearchState {
@@ -50,12 +50,8 @@ class SearchState {
 class SearchStateNotifier extends Notifier<SearchState> {
   @override
   SearchState build() {
-    final searchService = ref.read(searchProvider);
-    final client = http.Client();
-    final httpRequestDataSource = HttpRequestDataSource(client);
-
-    _searchService = searchService;
-    _httpRequestDataSource = httpRequestDataSource;
+    _searchService = ref.read(searchProvider);
+    _httpRequestDataSource = ref.read(httpRequestProvider);
 
     // Register dispose callback to cancel timer
     ref.onDispose(() {
@@ -66,7 +62,7 @@ class SearchStateNotifier extends Notifier<SearchState> {
   }
 
   late final Search _searchService;
-  late final HttpRequestDataSource _httpRequestDataSource;
+  late final HttpRequestService _httpRequestDataSource;
   Timer? _debounceTimer;
 
   void setSearching(bool isSearching) {

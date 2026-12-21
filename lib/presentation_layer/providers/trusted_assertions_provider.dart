@@ -11,13 +11,24 @@ import 'ndk_provider.dart';
 class EventMetricsParams {
   final String eventId;
   final Set<Nip85Metric>? metrics;
-  final List<Nip85TrustedProvider>? providers;
+  final List<Nip85ProviderConfig>? providers;
 
   const EventMetricsParams({
     required this.eventId,
     this.metrics,
     this.providers = APP_DEFAULT_NIP85_PROVIDERS,
   });
+
+  /// Metrics rendered on a note card.
+  const EventMetricsParams.noteCard({required String eventId})
+    : this(
+        eventId: eventId,
+        metrics: const {
+          Nip85Metric.commentCount,
+          Nip85Metric.repostCount,
+          Nip85Metric.reactionCount,
+        },
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -64,13 +75,24 @@ class EventMetricsParams {
 class UserMetricsParams {
   final String pubkey;
   final Set<Nip85Metric>? metrics;
-  final List<Nip85TrustedProvider>? providers;
+  final List<Nip85ProviderConfig>? providers;
 
   const UserMetricsParams({
     required this.pubkey,
     this.metrics,
     this.providers = APP_DEFAULT_NIP85_PROVIDERS,
   });
+
+  /// Metrics rendered on a profile page.
+  const UserMetricsParams.profile({required String pubkey})
+    : this(
+        pubkey: pubkey,
+        metrics: const {
+          Nip85Metric.rank,
+          Nip85Metric.postCount,
+          Nip85Metric.followers,
+        },
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -81,6 +103,25 @@ class UserMetricsParams {
 
   @override
   int get hashCode => pubkey.hashCode;
+}
+
+List<Nip85TrustedProvider>? _toNdkProviders(
+  List<Nip85ProviderConfig>? providers,
+) {
+  if (providers == null) return null;
+  return providers
+      .map((provider) {
+        final metric = Nip85Metric.fromTagName(provider.metric);
+        if (metric == null) return null;
+        return Nip85TrustedProvider(
+          kind: provider.kind,
+          metric: metric,
+          pubkey: provider.pubkey,
+          relay: provider.relay,
+        );
+      })
+      .whereType<Nip85TrustedProvider>()
+      .toList();
 }
 
 /// Provider for getting event metrics from NIP-85 trusted assertions
@@ -113,7 +154,7 @@ final eventMetricsProvider = StreamProvider.autoDispose
       return ndk.ta.streamEventMetrics(
         params.eventId,
         metrics: params.metrics,
-        providers: params.providers,
+        providers: _toNdkProviders(params.providers),
       );
     });
 
@@ -135,6 +176,6 @@ final userMetricsProvider = StreamProvider.autoDispose
       return ndk.ta.streamUserMetrics(
         params.pubkey,
         metrics: params.metrics,
-        providers: params.providers,
+        providers: _toNdkProviders(params.providers),
       );
     });

@@ -1,4 +1,4 @@
-import 'package:camelus/domain_layer/usecases/app_auth.dart';
+import 'package:camelus/presentation_layer/providers/app_auth_provider.dart';
 import 'package:camelus/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:phosphoricons_flutter/phosphoricons_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../../domain_layer/entities/bunker_connection.dart';
 import '../../../../domain_layer/entities/stored_account.dart';
 import '../../../atoms/long_button.dart';
 import '../../../components/responsive_center.dart';
@@ -60,9 +61,8 @@ class _OnboardingLoginBunkerPageState
   }
 
   void _showError(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _onBunkerLogin() async {
@@ -119,9 +119,15 @@ class _OnboardingLoginBunkerPageState
       final storedAccount = LocalStorageAccount(
         loginType: LoginType.bunkerConnection,
         pubkey: userPubkey,
-        bunkerConnection: connection,
+        bunkerConnection: BunkerConnection(
+          privateKey: connection.privateKey,
+          remotePubkey: connection.remotePubkey,
+          relays: connection.relays,
+        ),
       );
-      await AppAuth.addStoredAccount(account: storedAccount, setActive: true);
+      await ref
+          .read(appAuthProvider)
+          .addStoredAccount(account: storedAccount, setActive: true);
 
       // Start DM subscription
       ref.read(dmConversationsProvider);
@@ -210,9 +216,9 @@ class _OnboardingLoginBunkerPageState
                       letterSpacing: 1.1,
                     ),
                     filled: true,
-                    fillColor: Theme.of(
-                      context,
-                    ).colorScheme.surfaceContainerLow,
+                    fillColor: Theme.of(context)
+                        .colorScheme
+                        .surfaceContainerLow,
 
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.all(Radius.circular(10)),
@@ -248,9 +254,9 @@ class _OnboardingLoginBunkerPageState
                           _pasteFromClipboard();
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).colorScheme.surface,
+                          backgroundColor: Theme.of(context)
+                              .colorScheme
+                              .surface,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(20),
                             side: BorderSide(

@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:riverpod/riverpod.dart';
-import 'package:ndk/entities.dart' as ndk_entities;
 import 'package:rxdart/rxdart.dart';
 
+import '../../../config/nostr_kinds.dart';
 import '../../../domain_layer/entities/feed_event_view_model.dart';
 import 'replies_tree.dart';
 import '../../../helpers/helpers.dart';
@@ -89,7 +89,7 @@ class EventFeedState extends Notifier<FeedEventViewModel> {
     final repliesStream = notesP.genericNostrQuery(
       requestId: "replies-${rootNoteId.substring(0, 12)}",
       eTags: [rootNoteId],
-      kinds: [ndk_entities.Nip01Event.kTextNodeKind],
+      kinds: [kTextNoteKind],
       //limit: 10,
     );
 
@@ -128,7 +128,7 @@ class EventFeedState extends Notifier<FeedEventViewModel> {
     final repliesStream = notesP.genericNostrSubscription(
       subscriptionId: "replies-sub-$threadId",
       eTags: [rootNoteId],
-      kinds: [ndk_entities.Nip01Event.kTextNodeKind],
+      kinds: [kTextNoteKind],
       since: oldestComment != null
           ? oldestComment.createdAt +
                 1 // +1 to avoid duplicates

@@ -37,6 +37,37 @@ class NostrNote {
     return relayHints;
   }
 
+  factory NostrNote.fromJson(Map<String, dynamic> json) {
+    final rawTags = json['tags'];
+    final tags = rawTags is List
+        ? rawTags.whereType<List>().map(NostrTag.fromJson).toList()
+        : <NostrTag>[];
+
+    return NostrNote(
+      id: json['id']?.toString() ?? '',
+      pubkey: json['pubkey']?.toString() ?? '',
+      createdAt: (json['created_at'] as num?)?.toInt() ?? 0,
+      kind: (json['kind'] as num?)?.toInt() ?? 0,
+      content: json['content']?.toString() ?? '',
+      sig: json['sig']?.toString() ?? '',
+      tags: tags,
+      sigValid: json['sig_valid'] as bool?,
+      sources: json['sources'] is List
+          ? List<String>.from(json['sources'] as List)
+          : const [],
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'pubkey': pubkey,
+    'created_at': createdAt,
+    'kind': kind,
+    'content': content,
+    'sig': sig,
+    'tags': tags.map((tag) => tag.toJson()).toList(),
+  };
+
   factory NostrNote.empty({String? id, String? pubkey, int? kind}) {
     return NostrNote(
       id: id ?? 'missing',

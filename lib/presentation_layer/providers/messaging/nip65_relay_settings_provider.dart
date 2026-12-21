@@ -1,9 +1,9 @@
 import 'dart:developer';
 
 import 'package:camelus/domain_layer/entities/nip_65.dart';
+import 'package:camelus/config/read_write_marker.dart';
 import 'package:camelus/domain_layer/usecases/inbox_outbox.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:ndk/entities.dart' hide Nip65;
 
 import '../inbox_outbox_provider.dart';
 import '../ndk_provider.dart';

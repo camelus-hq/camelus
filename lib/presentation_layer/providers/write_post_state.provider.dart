@@ -1,12 +1,13 @@
-import 'package:ndk/entities.dart' as ndk_entities;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../config/camelus_config.dart';
+import '../../domain_layer/entities/blob_upload.dart';
 import '../../domain_layer/entities/mem_file.dart';
 import '../../domain_layer/entities/nostr_note.dart';
 import '../../domain_layer/entities/nostr_tag.dart';
-import 'package:ndk_core/shared/nips/nip19/nip19.dart';
+
+import 'package:camelus/helpers/nip19.dart';
+
 import '../components/write_post/post_settings_dialog.dart';
 import 'file_upload_provider.dart';
 import 'get_notes_provider.dart';
@@ -24,7 +25,7 @@ class WritePostState {
   final bool isSubmitting;
   final bool isError;
   final String errorText;
-  final List<Future<List<ndk_entities.BlobUploadResult>>> uploadTasks;
+  final List<Future<List<BlobUploadResult>>> uploadTasks;
 
   final String markupText;
 
@@ -47,7 +48,7 @@ class WritePostState {
     List<String>? mentionedInPost,
     List<String>? hashtagsInPost,
     bool? isSubmitting,
-    List<Future<List<ndk_entities.BlobUploadResult>>>? uploadTasks,
+    List<Future<List<BlobUploadResult>>>? uploadTasks,
     String? markupText,
     bool? isError,
     String? errorText,
@@ -215,8 +216,7 @@ class WritePostNotifier extends Notifier<WritePostState> {
             NostrTag(
               type: "p",
               value: pubkey,
-              recommendedRelay:
-                  "", //todo  await editRelayProvider.getRelayHintsInbox(pubkey);,
+              recommendedRelay: "", //todo  await editRelayProvider.getRelayHintsInbox(pubkey);,
             ),
           );
         }

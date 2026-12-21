@@ -17,9 +17,8 @@ import 'package:bip39_mnemonic/bip39_mnemonic.dart';
 import '../../../../domain_layer/entities/key_pair.dart';
 
 import '../../../../domain_layer/entities/stored_account.dart';
-import '../../../../domain_layer/usecases/app_auth.dart';
+import '../../../providers/app_auth_provider.dart';
 import '../../../providers/messaging/dm_conversations_provider.dart';
-import '../../../providers/ndk_provider.dart';
 import '../../../providers/signer_provider.dart';
 
 class OnboardingLoginPage extends ConsumerStatefulWidget {
@@ -151,13 +150,17 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
       keyPair: myKeys,
     );
 
-    await AppAuth.addStoredAccount(account: storedAccount, setActive: true);
-    final startupData = await AppAuth.getStartupAccountData();
-    await AppAuth.loginWithStoredAccount(
-      startupAccountData: startupData,
-      signerNoti: ref.read(signerProvider.notifier),
-      ndk: ref.read(ndkProvider),
-    );
+    await ref
+        .read(appAuthProvider)
+        .addStoredAccount(account: storedAccount, setActive: true);
+    final startupData = await ref.read(appAuthProvider).getStartupAccountData();
+    await ref
+        .read(appAuthProvider)
+        .loginWithStoredAccount(
+          startupAccountData: startupData,
+          onSignerChanged: (signer) =>
+              ref.read(signerProvider.notifier).setSigner(signer),
+        );
 
     // Start DM subscription
     ref.read(dmConversationsProvider);
@@ -264,9 +267,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                   IconButton(
                                     icon: Icon(
                                       PhosphorIcons.arrowLeft,
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
                                     ),
                                     onPressed: () => widget.onPressedBack!(),
                                   ),
@@ -282,14 +285,14 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                     width: double.infinity,
                                     height: 200,
                                     decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.surfaceContainerLow,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .surfaceContainerLow,
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.outline,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .outline,
                                         width: 1,
                                       ),
                                     ),
@@ -307,9 +310,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                         Text(
                                           mneonicError ?? "",
                                           style: TextStyle(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.error,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .error,
                                             fontSize: 12,
                                           ),
                                         ),
@@ -317,12 +320,12 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                           "${_userWords.length}/${(_userWords.length <= 12 ? "12" : "24")}",
                                           style: TextStyle(
                                             color: (_userWords.length > 24)
-                                                ? Theme.of(
-                                                    context,
-                                                  ).colorScheme.error
-                                                : Theme.of(
-                                                    context,
-                                                  ).colorScheme.onSurface,
+                                                ? Theme.of(context)
+                                                      .colorScheme
+                                                      .error
+                                                : Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurface,
                                             fontSize: 12,
                                           ),
                                         ),
@@ -341,9 +344,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                     Text(
                                       AppLocalizations.of(context)!.login,
                                       style: TextStyle(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface,
                                         fontSize: 40,
                                         fontFamily: "Poppins",
                                       ),
@@ -361,21 +364,20 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                 mainAxisAlignment: MainAxisAlignment.end,
                                 children: [
                                   Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.yourPublicKeyIs,
+                                    AppLocalizations.of(context)!
+                                        .yourPublicKeyIs,
                                   ),
                                   const SizedBox(height: 10),
                                   Container(
                                     decoration: BoxDecoration(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.surfaceContainerLow,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .surfaceContainerLow,
                                       borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
-                                        color: Theme.of(
-                                          context,
-                                        ).colorScheme.outline,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .outline,
                                         width: 1,
                                       ),
                                     ),
@@ -406,27 +408,26 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                 textCapitalization: TextCapitalization.none,
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  hintText: AppLocalizations.of(
-                                    context,
-                                  )!.enterSeedPhraseOrNsec,
+                                  hintText: AppLocalizations.of(context)!
+                                      .enterSeedPhraseOrNsec,
                                   hintStyle: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurfaceVariant,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
                                     letterSpacing: 1.1,
                                   ),
                                   filled: true,
-                                  fillColor: Theme.of(
-                                    context,
-                                  ).colorScheme.surfaceContainerLow,
+                                  fillColor: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerLow,
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.all(
                                       Radius.circular(10),
                                     ),
                                     borderSide: BorderSide(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.outline,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .outline,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
@@ -434,9 +435,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                       Radius.circular(10),
                                     ),
                                     borderSide: BorderSide(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.primary,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
@@ -444,9 +445,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                       Radius.circular(10),
                                     ),
                                     borderSide: BorderSide(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.error,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .error,
                                     ),
                                   ),
                                 ),
@@ -469,17 +470,17 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                         _pasteFromClipboard();
                                       },
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.surface,
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .surface,
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(
                                             20,
                                           ),
                                           side: BorderSide(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.onSurface,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface,
                                             width: 1,
                                           ),
                                         ),
@@ -487,9 +488,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                       child: Text(
                                         AppLocalizations.of(context)!.paste,
                                         style: TextStyle(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.onSurface,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
                                           fontSize: 16,
                                         ),
                                       ),
@@ -503,17 +504,17 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                         _addWords(_inputController.text);
                                       },
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: Theme.of(
-                                          context,
-                                        ).colorScheme.onSurface,
+                                        backgroundColor: Theme.of(context)
+                                            .colorScheme
+                                            .onSurface,
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(
                                             20,
                                           ),
                                           side: BorderSide(
-                                            color: Theme.of(
-                                              context,
-                                            ).colorScheme.onSurface,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface,
                                             width: 1,
                                           ),
                                         ),
@@ -521,9 +522,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                       child: Text(
                                         AppLocalizations.of(context)!.add,
                                         style: TextStyle(
-                                          color: Theme.of(
-                                            context,
-                                          ).colorScheme.surface,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surface,
                                           fontSize: 16,
                                         ),
                                       ),
@@ -551,13 +552,12 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                   },
                                 ),
                                 Text(
-                                  AppLocalizations.of(
-                                    context,
-                                  )!.iHaveReadAndAccept,
+                                  AppLocalizations.of(context)!
+                                      .iHaveReadAndAccept,
                                   style: TextStyle(
-                                    color: Theme.of(
-                                      context,
-                                    ).colorScheme.onSurface,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurface,
                                     fontSize: 12,
                                     fontWeight: FontWeight.normal,
                                   ),
@@ -573,13 +573,12 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                                     );
                                   },
                                   child: Text(
-                                    AppLocalizations.of(
-                                      context,
-                                    )!.termsAndConditions,
+                                    AppLocalizations.of(context)!
+                                        .termsAndConditions,
                                     style: TextStyle(
-                                      color: Theme.of(
-                                        context,
-                                      ).colorScheme.onSurface,
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface,
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                       decoration: TextDecoration.underline,
@@ -603,9 +602,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                               child: Text(
                                 AppLocalizations.of(context)!.privacyPolicy,
                                 style: TextStyle(
-                                  color: Theme.of(
-                                    context,
-                                  ).colorScheme.onSurface,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
                                   decoration: TextDecoration.underline,
@@ -679,9 +678,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                           Text(
                             (index + 1).toString(),
                             style: TextStyle(
-                              color: Theme.of(
-                                context,
-                              ).colorScheme.onSurfaceVariant,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                               fontSize: 12,
                             ),
                           ),
@@ -715,9 +714,9 @@ class _OnboardingLoginPageState extends ConsumerState<OnboardingLoginPage> {
                             Text(
                               (index + 1).toString(),
                               style: TextStyle(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.onSurfaceVariant,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                                 fontSize: 12,
                               ),
                             ),
